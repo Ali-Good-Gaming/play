@@ -81,7 +81,7 @@ function showResult(elapsed) {
   const attemptWord = attempts === 1 ? "попытку" : attempts < 5 ? "попытки" : "попыток";
   overlay.innerHTML = '<div class="result-card"><div class="result-seal">✦</div><h3>Испытание пройдено!</h3><p>Ты нашёл тайное число за ' + attempts + ' ' + attemptWord + '.</p><strong class="result-time">' + formatTime(elapsed) + '</strong><p>' + (isRecord ? "Новый рекорд! Твоё имя вписано в летопись." : "Раунд завершён. Попробуй побить свой рекорд.") + '</p><div class="result-buttons"><button class="parchment" id="next-round" type="button">Следующий раунд</button><button class="parchment" id="result-home" type="button">В главное меню</button></div></div>';
   $("#number-shell-anchor").appendChild(overlay);
-  $("#next-round").addEventListener("click", startTetris);
+  $("#next-round").addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); stopTimer(); finished = true; const resultOverlay = $("#number-shell-anchor .result-overlay"); if (resultOverlay) resultOverlay.remove(); startTetris(); });
   $("#result-home").addEventListener("click", () => { stopTimer(); showScreen("home"); });
   burstConfetti();
 }
