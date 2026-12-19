@@ -1,7 +1,7 @@
 (() => {
   const canvas = document.getElementById("space");
   const ctx = canvas?.getContext("2d");
-  if (!canvas || !ctx) return;
+  if (!canvas || !ctx) { /* интерфейс продолжает работать и без canvas */ }
 
   let width = 0, height = 0, particles = [];
   const pointer = { x: -1000, y: -1000 };
@@ -51,9 +51,11 @@
     if (!reduceMotion) requestAnimationFrame(draw);
   }
 
-  resize();
-  draw();
-  window.addEventListener("resize", resize);
+  if (canvas && ctx) {
+    resize();
+    draw();
+    window.addEventListener("resize", resize);
+  }
   window.addEventListener("pointermove", event => {
     pointer.x = event.clientX;
     pointer.y = event.clientY;
@@ -95,10 +97,20 @@
     });
   });
 
+  const toast = document.getElementById("toast");
+  let toastTimer;
+  function showToast(message) {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
   document.querySelectorAll("[data-game]").forEach(card => {
     card.addEventListener("click", event => {
       event.preventDefault();
-      alert(`«${names[card.dataset.game]}» скоро появится. Сейчас мы собираем игровую арену!`);
+      showToast(`«${names[card.dataset.game]}» скоро появится. Работа над игрой продолжается.`);
     });
   });
 })();
