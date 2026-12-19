@@ -63,3 +63,40 @@
 .tetris-mobile-controls{display:none;justify-content:space-between;gap:12px;margin:12px auto 0;max-width:390px}.tetris-mobile-controls>div{display:flex;gap:7px}.tetris-mobile-controls button{width:48px;height:44px;border:1px solid #c29b67;background:#0b292dcc;color:#f4d18e;font:700 20px Manrope;touch-action:none}.tetris-mobile-controls button:active{background:#a77b45}
 @media(max-width:650px){.tetris-screen{padding:12px 0}.tetris-shell{width:calc(100% - 16px);padding:12px 9px}.tetris-layout{grid-template-columns:58px auto 68px;gap:6px}.tetris-board-wrap{width:min(61vh,calc(100vw - 150px));min-width:0}.tetris-side{gap:7px}.tetris-stat,.tetris-preview,.tetris-help{padding:6px 3px}.tetris-stat small,.tetris-preview small,.tetris-help small{font-size:7px;letter-spacing:.5px}.tetris-stat strong{font-size:14px}.tetris-preview canvas{width:100%;height:auto}.tetris-help span{font-size:7px}.tetris-mobile-controls{display:flex}.tetris-mobile-controls button{width:clamp(38px,11vw,48px);height:42px}.tetris-shell>.game-actions{margin-top:9px}.tetris-heading{margin:3px 0 10px}.tetris-heading p{font-size:10px}}
 @media(max-height:700px) and (min-width:651px){.tetris-screen{padding:8px 0}.tetris-board-wrap{width:min(70vh,300px)}.tetris-heading{margin:0 0 7px}}
+
+/* Tetris viewport fit: keep the complete round visible without page scrolling. */
+html:has(#screen-tetris-game.active),body:has(#screen-tetris-game.active){height:100%;overflow:hidden}
+body:has(#screen-tetris-game.active) .app{height:100dvh;min-height:0}
+#screen-tetris-game.tetris-screen{height:calc(100dvh - 76px);min-height:0;max-height:calc(100dvh - 76px);overflow:hidden;align-items:center;justify-content:center;padding:4px 0}
+.tetris-shell{width:min(920px,calc(100% - 24px));max-height:100%;padding:clamp(8px,1.3vh,14px) clamp(10px,1.6vw,18px);overflow:hidden}
+.tetris-heading{margin:2px 0 7px}
+.tetris-heading h2{font-size:clamp(22px,3vh,30px)}
+.tetris-heading p{margin-top:3px;font-size:11px}
+.tetris-layout{gap:clamp(7px,1.5vw,16px);align-items:center}
+.tetris-board-wrap{width:min( min(34vh,300px), 42vw, calc((100dvh - 255px)/2));min-width:0;flex:none}
+.tetris-side{gap:7px}
+.tetris-stat,.tetris-preview,.tetris-help{padding:7px}
+.tetris-mobile-controls{margin:7px auto 0}
+.tetris-mobile-controls button{height:36px;width:42px}
+.tetris-shell>.game-actions{margin-top:6px}
+.tetris-shell>.game-actions .parchment{min-height:39px;padding-top:7px;padding-bottom:7px;font-size:13px}
+@media(max-width:650px){
+ #screen-tetris-game.tetris-screen{padding:2px 0}
+ .tetris-shell{width:calc(100% - 10px);padding:7px 5px}
+ .tetris-layout{grid-template-columns:52px auto 62px;gap:4px}
+ .tetris-board-wrap{width:min( calc((100dvh - 300px)/2), calc(100vw - 130px));}
+ .tetris-stat,.tetris-preview,.tetris-help{padding:5px 2px}
+ .tetris-stat strong{font-size:12px}
+ .tetris-help span{font-size:6px}
+ .tetris-mobile-controls{margin-top:5px}
+ .tetris-mobile-controls button{width:clamp(34px,9vw,42px);height:34px}
+ .tetris-heading{margin:1px 0 5px}
+ .tetris-heading h2{font-size:21px}
+ .tetris-heading p{font-size:9px}
+}
+@media(max-height:620px){
+ .tetris-board-wrap{width:min( calc((100dvh - 225px)/2), 34vh, 280px)}
+ .tetris-mobile-controls{margin-top:3px}
+ .tetris-mobile-controls button{height:30px}
+ .tetris-heading{display:none}
+}
