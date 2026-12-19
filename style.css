@@ -104,3 +104,53 @@ a { color:inherit; text-decoration:none; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none !important; transition:none !important; }
 }
+
+
+/* Цветовые темы в духе ALI-GG Good Games */
+:root {
+  --accent: #00d2ff;
+  --accent-glow: rgba(0,210,255,.35);
+  --accent-soft: rgba(0,210,255,.12);
+  --accent-secondary: #9c78ff;
+}
+:root[data-theme="neon"] {
+  --accent:#e94560; --accent-glow:rgba(233,69,96,.38);
+  --accent-soft:rgba(233,69,96,.13); --accent-secondary:#ff7b9b;
+}
+:root[data-theme="emerald"] {
+  --accent:#00ff88; --accent-glow:rgba(0,255,136,.34);
+  --accent-soft:rgba(0,255,136,.12); --accent-secondary:#79f1a4;
+}
+:root[data-theme="gold"] {
+  --accent:#f1c40f; --accent-glow:rgba(241,196,15,.34);
+  --accent-soft:rgba(241,196,15,.12); --accent-secondary:#ff9966;
+}
+:root[data-theme="blood"] {
+  --accent:#ff4757; --accent-glow:rgba(255,71,87,.36);
+  --accent-soft:rgba(255,71,87,.12); --accent-secondary:#ff829c;
+}
+.arena-heading { margin-bottom:clamp(12px,2.2vh,22px); }
+.brand-mark { border-color:color-mix(in srgb,var(--accent) 65%,transparent); color:var(--accent); box-shadow:0 0 22px var(--accent-glow),inset 0 0 15px var(--accent-soft); }
+.arena-heading h1 span { color:var(--accent); }
+.theme-picker { display:flex; align-items:center; justify-content:center; gap:9px; margin-top:12px; }
+.theme-label { color:#77829e; font:700 8px Orbitron,sans-serif; letter-spacing:1.5px; margin-right:3px; }
+.theme-dot { width:13px; height:13px; border-radius:50%; padding:0; border:2px solid rgba(255,255,255,.25); cursor:pointer; transition:transform .2s,box-shadow .2s,border-color .2s; }
+.theme-dot:hover { transform:scale(1.2); }
+.theme-dot.is-active { border-color:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.12),0 0 13px currentColor; transform:scale(1.12); }
+.theme-dot[data-theme-choice="ocean"] { background:#00d2ff; color:#00d2ff; }
+.theme-dot[data-theme-choice="neon"] { background:#e94560; color:#e94560; }
+.theme-dot[data-theme-choice="emerald"] { background:#00ff88; color:#00ff88; }
+.theme-dot[data-theme-choice="gold"] { background:#f1c40f; color:#f1c40f; }
+.theme-dot[data-theme-choice="blood"] { background:#ff4757; color:#ff4757; }
+.game-card { border-color:color-mix(in srgb,var(--accent) 13%,rgba(157,177,235,.15)); }
+.game-card:hover { border-color:var(--accent); box-shadow:0 15px 45px rgba(0,0,0,.25),0 0 24px var(--accent-glow); }
+.game-card::before { background:radial-gradient(circle at 50% 40%,var(--accent-soft),transparent 65%); }
+.play-icon { border-color:color-mix(in srgb,var(--accent) 42%,transparent); color:var(--accent); }
+.number-chip { border-color:color-mix(in srgb,var(--accent) 48%,transparent); color:var(--accent); }
+.number-ghost { color:color-mix(in srgb,var(--accent) 20%,transparent); }
+.arena-footer span { background:linear-gradient(90deg,transparent,var(--accent)); }
+@media (max-width:640px) {
+  .arena-heading { margin-bottom:10px; }
+  .theme-picker { margin-top:8px; gap:8px; }
+  .theme-dot { width:12px; height:12px; }
+}
