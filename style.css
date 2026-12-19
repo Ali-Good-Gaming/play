@@ -118,3 +118,11 @@ body:has(#screen-tetris-game.active) .app{height:100dvh;min-height:0}
 .mines-help{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin:10px 0 0;color:#b9c3ae;font-size:10px}.mines-shell>.game-actions{margin-top:10px}
 @media(max-width:420px){.mines-shell{padding:8px 6px}.mines-board-wrap{padding:3px}.mines-board-wrap #mines-board{gap:2px}.mine-cell{font-size:clamp(11px,3.4vw,15px)}.mines-heading p{font-size:10px}.mines-hud{margin-bottom:7px;padding:6px 9px}}
 @media(max-height:700px){.mines-screen{padding:2px 0}.mines-heading{margin:1px 0 6px}.mines-heading p{font-size:9px}.mines-board-wrap{width:min( min(68vh,430px), calc(100vw - 24px))}.mines-hud{margin-bottom:6px;padding:5px 9px}.mines-stat strong{font-size:17px}.mines-help{margin-top:5px}.mines-shell>.game-actions{margin-top:5px}}
+
+/* Tetris VFX: smooth gravity, line flashes and visible particle bursts */
+.tetris-board-wrap{isolation:isolate}
+#tetris-board{filter:drop-shadow(0 0 7px #36c5c044)}
+.mine-cell.mine-revealed{background:linear-gradient(145deg,#8a493b,#512a2a);border-color:#e7a16d;color:#ffe0b7;text-shadow:0 0 10px #ff8b55;box-shadow:inset 0 0 12px #ffb16b33}
+.mine-cell.mine-hit.mine-revealed{background:linear-gradient(145deg,#c44e43,#742a2b);box-shadow:0 0 14px #e45b50}
+.mines-overlay{background:rgba(3,19,22,.58);backdrop-filter:blur(2px)}
+.mines-result-card{background:linear-gradient(145deg,rgba(22,67,74,.96),rgba(7,30,36,.97));backdrop-filter:blur(5px)}
