@@ -28,6 +28,23 @@
 <div class="tetris-mobile-controls"><div><button data-tetris-key="ArrowLeft">←</button><button data-tetris-key="ArrowDown">↓</button><button data-tetris-key="ArrowRight">→</button></div><div><button data-tetris-key="ArrowUp">↻</button><button data-tetris-key="Space">⇩</button></div></div>
 <div class="game-actions"><button class="parchment exit-round" id="tetris-quit"><span class="menu-icon">←</span><span>Выйти из раунда</span></button></div>
 </div></section>
+
+<section class="screen sub-screen mines-screen" id="screen-mines-game">
+  <div class="mines-shell" id="mines-shell">
+    <div class="number-topline"><span class="eyebrow">ИСПЫТАНИЕ III · ЛОГИКА</span><span class="round-label">РАУНД <b>03</b></span></div>
+    <div class="mines-heading"><h2>Сапёр</h2><p>Открой безопасные клетки и найди все мины. Первое нажатие всегда безопасно.</p></div>
+    <div class="mines-hud">
+      <div class="mines-stat"><small>МИНЫ</small><strong id="mines-left">10</strong></div>
+      <button class="mines-reset" id="mines-reset" type="button" aria-label="Начать заново">↻</button>
+      <div class="mines-stat"><small>ВРЕМЯ</small><strong id="mines-time">00:00</strong></div>
+    </div>
+    <div class="mines-board-wrap"><div id="mines-board" role="grid" aria-label="Поле сапёра 10 на 10"></div>
+      <div class="mines-overlay" id="mines-result"><div class="mines-result-card"><span id="mines-result-symbol">✦</span><h3 id="mines-result-title">Испытание пройдено!</h3><p id="mines-result-copy"></p><strong id="mines-result-time"></strong><button class="parchment" id="mines-next" type="button">Следующее испытание</button><button class="parchment" id="mines-retry" type="button">Повторить</button><button class="parchment" id="mines-home" type="button">В главное меню</button></div></div>
+    </div>
+    <div class="mines-help"><span>ЛКМ / касание — открыть</span><span>ПКМ / удержание — флажок 🚩</span></div>
+    <div class="game-actions"><button class="parchment exit-round" id="mines-quit" type="button"><span class="menu-icon">←</span><span>Выйти из раунда</span></button></div>
+  </div>
+</section>
 <section class="screen sub-screen" id="screen-settings"><div class="panel-heading"><p class="eyebrow">ТВОЁ ПУТЕШЕСТВИЕ</p><h2>Настройки</h2><p>Настрой игровой мир под себя.</p></div><div class="settings-list"><div class="level-settings"><h3>Сложность игры</h3><div class="level-list"><button class="level-card selected" data-level="easy"><strong>I</strong><span><b>Путник</b><small>Лёгкая сложность</small></span><i>ВЫБРАНО</i></button><button class="level-card" data-level="normal"><strong>II</strong><span><b>Искатель</b><small>Средняя сложность</small></span><i>СКОРО</i></button><button class="level-card" data-level="hard"><strong>III</strong><span><b>Хранитель</b><small>Высокая сложность</small></span><i>СКОРО</i></button></div></div><label class="setting-row"><span><b>Анимация частиц</b><small>Мерцание магической пыли</small></span><input id="particles-setting" type="checkbox" checked></label><label class="setting-row"><span><b>Движение фона</b><small>Лёгкое движение тумана</small></span><input id="motion-setting" type="checkbox" checked></label></div><button class="parchment back" data-screen="home">← На главную</button></section>
 <section class="screen sub-screen" id="screen-achievements"><div class="panel-heading"><p class="eyebrow">ТВОИ СВЕРШЕНИЯ</p><h2>Достижения</h2><p>Каждый великий путь начинается с первого шага.</p></div><div class="empty-state"><span>♜</span><b>Летопись пока пуста</b><small>Пройди испытания, чтобы здесь появились твои достижения.</small></div><button class="parchment back" data-screen="home">← На главную</button></section>
 <section class="screen sub-screen" id="screen-about"><div class="panel-heading"><p class="eyebrow">ЛЕГЕНДА НАЧИНАЕТСЯ</p><h2>Об авторе</h2></div><div class="about-copy"><p><strong>ALI-GG</strong> — авторский игровой проект, созданный Али.</p><p>Здесь собраны мини-игры на логику, реакцию, внимательность и кругозор. Проект развивается и будет пополняться новыми испытаниями.</p></div><button class="parchment back" data-screen="home">← На главную</button></section></main>

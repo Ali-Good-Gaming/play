@@ -154,6 +154,7 @@ function closeModal() { modal.classList.remove("open"); modal.setAttribute("aria
 $("#modal-close").addEventListener("click", closeModal);
 modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
 document.addEventListener("keydown", event => {
+  if (event.key === "Enter" && $("#screen-mines-game").classList.contains("active") && MINES.won) { event.preventDefault(); minesNext(); return; }
   if (event.key === "Escape") {
     closeModal();
     if ($("#screen-number-game").classList.contains("active")) { stopTimer(); finished = true; showScreen("home"); }
@@ -242,7 +243,7 @@ function tRotate(){if(!TGAME.active||TGAME.paused||TGAME.over)return;let m=TGAME
 function tLock(){TGAME.piece.matrix.forEach((r,y)=>r.forEach((v,x)=>{if(v){let yy=TGAME.piece.y+y;if(yy>=0)TGAME.grid[yy][TGAME.piece.x+x]=TGAME.piece.type}}));let cleared=0;for(let y=T_ROWS-1;y>=0;y--)if(TGAME.grid[y].every(Boolean)){TGAME.grid[y].forEach((v,x)=>tBurst(x,y,T_COLORS[v]||"#e7bd72",3));TGAME.grid.splice(y,1);TGAME.grid.unshift(Array(T_COLS).fill(0));cleared++;y++}if(cleared){TGAME.score+=cleared*10;TAudio.clear(cleared);TGAME.shake=Math.min(8,2+cleared*2)}else TAudio.lock();tSpawn();tUI();tDraw();if(TGAME.score>=100)tEnd(true)}
 function tDrop(){if(!TGAME.active||TGAME.paused||TGAME.over)return;let distance=0;while(!tCollide(0,1)){TGAME.piece.y++;distance++}TGAME.shake=Math.max(TGAME.shake,Math.min(7,2+distance*.18));TAudio.drop();tLock()}
 
-function tEnd(won){if(TGAME.over)return;TGAME.over=true;TAudio.over();TGAME.active=false;TGAME.gravityTimer=nullcancelAnimationFrame(TGAME.raf);let elapsed=Date.now()-TGAME.started;tc("tetris-end-title").textContent=won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"ИГРА ОКОНЧЕНА";tc("tetris-end-copy").textContent=won?"Ты набрал 100 очков и открыл путь к следующему испытанию.":"Башня фигур достигла вершины. Попробуй ещё раз.";tc("tetris-end-time").textContent=tFormat(elapsed)+" · "+TGAME.score+" очков";tc("tetris-next").hidden=!won;tc("tetris-retry").textContent=won?"Повторить раунд":"Попробовать снова";tc("tetris-end").classList.add("open");}
+function tEnd(won){if(TGAME.over)return;TGAME.over=true;TAudio.over();TGAME.active=false;if(TGAME.gravityTimer){clearInterval(TGAME.gravityTimer);TGAME.gravityTimer=null}cancelAnimationFrame(TGAME.raf);let elapsed=Date.now()-TGAME.started;tc("tetris-end-title").textContent=won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"ИГРА ОКОНЧЕНА";tc("tetris-end-copy").textContent=won?"Ты набрал 100 очков и открыл путь к следующему испытанию.":"Башня фигур достигла вершины. Попробуй ещё раз.";tc("tetris-end-time").textContent=tFormat(elapsed)+" · "+TGAME.score+" очков";tc("tetris-next").hidden=!won;tc("tetris-retry").textContent=won?"Повторить раунд":"Попробовать снова";tc("tetris-end").classList.add("open");}
 function tGravity(){if(!TGAME.active||TGAME.paused||TGAME.over)return;if(tCollide(0,1))tLock();else{TGAME.piece.y++;tDraw();tUI()}}
 function tLoop(now){if(!TGAME.active)return;if(!TGAME.paused&&!TGAME.over){if(!TGAME.lastDrop)TGAME.lastDrop=now;if(now-TGAME.lastDrop>=650){TGAME.lastDrop=now;tGravity();if(!TGAME.active)return}if(TGAME.shake>.2){TGAME.shake*=.82;tc("tetris-shell").style.transform="translate("+((Math.random()-.5)*TGAME.shake)+"px,"+((Math.random()-.5)*TGAME.shake)+"px)"}else{TGAME.shake=0;tc("tetris-shell").style.transform=""}TGAME.particles=TGAME.particles.filter(p=>p.life>.04);TGAME.particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.07;p.life-=.025});tDraw();const fx=tctx;TGAME.particles.forEach(p=>{fx.globalAlpha=Math.max(0,p.life);fx.fillStyle=p.color;fx.shadowColor=p.color;fx.shadowBlur=7;fx.fillRect(p.x,p.y,p.size,p.size)});fx.globalAlpha=1;fx.shadowBlur=0;tc("tetris-timer").textContent=tFormat(Date.now()-TGAME.started)}TGAME.raf=requestAnimationFrame(tLoop)}
 function startTetris(){stopTimer();finished=true;if(TGAME.gravityTimer){clearInterval(TGAME.gravityTimer);TGAME.gravityTimer=null}showScreen("tetris-game");Object.keys(TINPUT.timers).forEach(k=>TINPUT.clear(k));Object.assign(TGAME,{active:true,paused:false,over:false,grid:Array.from({length:T_ROWS},()=>Array(T_COLS).fill(0)),bag:[],piece:null,next:tBag(),score:0,started:Date.now(),lastDrop:0,particles:[],shake:0});tc("tetris-shell").style.transform="";tc("tetris-pause").classList.remove("open");tc("tetris-end").classList.remove("open");tSpawn();tResize();tUI();TGAME.lastDrop=0;cancelAnimationFrame(TGAME.raf);TGAME.raf=requestAnimationFrame(tLoop)}
@@ -250,11 +251,74 @@ function tPause(){if(!TGAME.active||TGAME.over)return;Object.keys(TINPUT.timers)
 function tExit(){TGAME.active=false;TGAME.paused=false;if(TGAME.gravityTimer){clearInterval(TGAME.gravityTimer);TGAME.gravityTimer=null}cancelAnimationFrame(TGAME.raf);Object.keys(TINPUT.timers).forEach(k=>TINPUT.clear(k));tc("tetris-shell").style.transform="";showScreen("home")}
 function tAction(code){if(!TGAME.active||TGAME.paused||TGAME.over)return;if(code==="ArrowLeft")tMove(-1,0);else if(code==="ArrowRight")tMove(1,0);else if(code==="ArrowDown")tMove(0,1);else if(code==="ArrowUp")tRotate();else if(code==="Space")tDrop();}
 const TINPUT={timers:{},clear(code){if(this.timers[code]){clearTimeout(this.timers[code]);clearInterval(this.timers[code]);delete this.timers[code]}},press(code){if(!TGAME.active||TGAME.paused||TGAME.over)return;TAudio.resume();tAction(code)}};
-document.addEventListener("keydown",e=>{if(!document.querySelector("#screen-tetris-game.active"))return;if(["ArrowLeft","ArrowRight","ArrowDown","ArrowUp","Space"].includes(e.code)){e.preventDefault();if(!e.repeat)TINPUT.press(e.code)}if(e.code==="Escape"||e.code==="KeyP"){e.preventDefault();tPause()}});
+document.addEventListener("keydown",e=>{if(!document.querySelector("#screen-tetris-game.active"))return;if(e.code==="Enter"&&TGAME.over&&!tc("tetris-next").hidden){e.preventDefault();minesStart();return}if(["ArrowLeft","ArrowRight","ArrowDown","ArrowUp","Space"].includes(e.code)){e.preventDefault();if(!e.repeat)TINPUT.press(e.code)}if(e.code==="Escape"||e.code==="KeyP"){e.preventDefault();tPause()}});
 document.addEventListener("keyup",e=>TINPUT.clear(e.code));window.addEventListener("blur",()=>Object.keys(TINPUT.timers).forEach(k=>TINPUT.clear(k)));
 document.addEventListener("keyup",e=>{if(TGAME.repeat[e.code]){clearInterval(TGAME.repeat[e.code]);delete TGAME.repeat[e.code]}});
 document.querySelectorAll("[data-tetris-key]").forEach(btn=>{let code=btn.dataset.tetrisKey;const down=e=>{e.preventDefault();if(btn.setPointerCapture)btn.setPointerCapture(e.pointerId);TINPUT.press(code)};const up=e=>{e.preventDefault();TINPUT.clear(code)};btn.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,up))});
-tc("tetris-resume").addEventListener("click",tPause);tc("tetris-pause-exit").addEventListener("click",tExit);tc("tetris-quit").addEventListener("click",tExit);tc("tetris-home").addEventListener("click",tExit);tc("tetris-retry").addEventListener("click",startTetris);tc("tetris-next").addEventListener("click",()=>{tExit();showToast("Следующее испытание скоро откроется.")});window.addEventListener("resize",tResize);
+tc("tetris-resume").addEventListener("click",tPause);tc("tetris-pause-exit").addEventListener("click",tExit);tc("tetris-quit").addEventListener("click",tExit);tc("tetris-home").addEventListener("click",tExit);tc("tetris-retry").addEventListener("click",startTetris);tc("tetris-next").addEventListener("click",minesStart);window.addEventListener("resize",tResize);
+
+
+/* ROUND III: MINESWEEPER 10x10 */
+const MINES = { size:10, total:10, cells:[], active:false, first:true, flags:0, opened:0, seconds:0, timer:null, startedAt:0, won:false, holdTimer:null, held:false };
+const mEl = id => document.getElementById(id);
+function minesTime(){return String(Math.floor(MINES.seconds/60)).padStart(2,"0")+":"+String(MINES.seconds%60).padStart(2,"0")}
+function minesHud(){mEl("mines-left").textContent=String(Math.max(0,MINES.total-MINES.flags));mEl("mines-time").textContent=minesTime()}
+function minesStop(){if(MINES.timer){clearInterval(MINES.timer);MINES.timer=null}if(MINES.holdTimer){clearTimeout(MINES.holdTimer);MINES.holdTimer=null}}
+function minesStart(){
+  stopTimer();finished=true;TGAME.active=false;TGAME.paused=false;cancelAnimationFrame(TGAME.raf);Object.keys(TINPUT.timers).forEach(k=>TINPUT.clear(k));
+  minesStop();MINES.active=true;MINES.first=true;MINES.flags=0;MINES.opened=0;MINES.seconds=0;MINES.startedAt=0;MINES.won=false;MINES.held=false;
+  showScreen("mines-game");mEl("mines-result").classList.remove("open");minesHud();minesBuild();
+}
+function minesBuild(){
+  const board=mEl("mines-board");board.replaceChildren();MINES.cells=[];
+  for(let r=0;r<MINES.size;r++){MINES.cells[r]=[];for(let c=0;c<MINES.size;c++){
+    const el=document.createElement("button");el.type="button";el.className="mine-cell";el.setAttribute("role","gridcell");el.setAttribute("aria-label","Закрытая клетка");
+    const cell={r,c,mine:false,count:0,open:false,flag:false,el};MINES.cells[r][c]=cell;
+    el.addEventListener("contextmenu",e=>{e.preventDefault();minesFlag(cell)});
+    el.addEventListener("click",e=>{if(e.detail===0||!window.matchMedia("(pointer: coarse)").matches)minesOpen(cell)});
+    el.addEventListener("pointerdown",e=>{
+      if(e.pointerType!=="touch")return;
+      e.preventDefault();MINES.held=false;
+      try{el.setPointerCapture(e.pointerId)}catch(_){}
+      minesStopHold();
+      MINES.holdTimer=setTimeout(()=>{MINES.holdTimer=null;MINES.held=true;minesFlag(cell)},430);
+    });
+    el.addEventListener("pointerup",e=>{
+      if(e.pointerType!=="touch")return;
+      e.preventDefault();
+      if(MINES.holdTimer){clearTimeout(MINES.holdTimer);MINES.holdTimer=null;if(!MINES.held)minesOpen(cell)}
+      MINES.held=false;
+    });
+    el.addEventListener("pointercancel",()=>{minesStopHold();MINES.held=false});
+    el.addEventListener("lostpointercapture",()=>{minesStopHold();MINES.held=false});
+    board.appendChild(el);
+  }}
+}
+function minesStopHold(){if(MINES.holdTimer){clearTimeout(MINES.holdTimer);MINES.holdTimer=null}}
+function minesGenerate(safeR,safeC){
+  let placed=0;
+  while(placed<MINES.total){const r=Math.floor(Math.random()*10),c=Math.floor(Math.random()*10);if(MINES.cells[r][c].mine||Math.abs(r-safeR)<=1&&Math.abs(c-safeC)<=1)continue;MINES.cells[r][c].mine=true;placed++}
+  for(let r=0;r<10;r++)for(let c=0;c<10;c++){const cell=MINES.cells[r][c];if(cell.mine)continue;let n=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(MINES.cells[r+dr]?.[c+dc]?.mine)n++;cell.count=n}
+}
+function minesOpen(cell){
+  if(!MINES.active||cell.open||cell.flag)return;
+  if(MINES.first){MINES.first=false;minesGenerate(cell.r,cell.c);MINES.startedAt=Date.now();MINES.timer=setInterval(()=>{if(!MINES.active)return;MINES.seconds=Math.floor((Date.now()-MINES.startedAt)/1000);minesHud()},250)}
+  if(cell.mine){cell.open=true;cell.el.classList.add("open","mine-hit");cell.el.textContent="✹";minesFinish(false);return}
+  const queue=[cell],seen=new Set();
+  while(queue.length){const current=queue.shift(),key=current.r+","+current.c;if(seen.has(key)||current.open||current.flag||current.mine)continue;seen.add(key);current.open=true;MINES.opened++;current.el.classList.add("open");current.el.setAttribute("aria-label",current.count?String(current.count):"Пустая клетка");if(current.count){current.el.textContent=String(current.count);current.el.classList.add("n"+current.count)}else{for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const next=MINES.cells[current.r+dr]?.[current.c+dc];if(next&&!next.open&&!next.flag&&!next.mine)queue.push(next)}}}
+  if(MINES.opened===MINES.size*MINES.size-MINES.total)minesFinish(true);
+}
+function minesFlag(cell){
+  if(!MINES.active||cell.open)return;
+  cell.flag=!cell.flag;MINES.flags+=cell.flag?1:-1;cell.el.classList.toggle("flagged",cell.flag);cell.el.textContent=cell.flag?"🚩":"";cell.el.setAttribute("aria-label",cell.flag?"Флажок":"Закрытая клетка");minesHud();
+}
+function minesFinish(won){
+  if(!MINES.active)return;MINES.active=false;MINES.won=won;minesStop();if(MINES.startedAt)MINES.seconds=Math.floor((Date.now()-MINES.startedAt)/1000);minesHud();
+  for(const row of MINES.cells)for(const cell of row){if(cell.mine){if(!cell.flag){cell.el.classList.add("open");cell.el.textContent="✹"}else cell.el.classList.add("flagged")}else if(cell.flag){cell.el.classList.add("wrong-flag")}}
+  mEl("mines-result-symbol").textContent=won?"✦":"✹";mEl("mines-result-title").textContent=won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"МИНА ОБНАРУЖЕНА";mEl("mines-result-copy").textContent=won?"Все безопасные клетки открыты. Путь к следующему испытанию открыт.":"Попробуй ещё раз — первая клетка снова будет безопасной.";mEl("mines-result-time").textContent=minesTime();mEl("mines-next").hidden=!won;mEl("mines-result").classList.add("open");
+}
+function minesNext(){if(!MINES.won)return;showToast("Следующее испытание скоро откроется.");}
+mEl("mines-reset").addEventListener("click",minesStart);mEl("mines-retry").addEventListener("click",minesStart);mEl("mines-next").addEventListener("click",minesNext);mEl("mines-home").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});mEl("mines-quit").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});
 
 refreshBest();
 })();
