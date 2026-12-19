@@ -67,6 +67,34 @@
     number: "Угадай число", tetris: "Тетрис", mines: "Сапёр",
     flags: "Угадай флаг", puzzle: "Ребусы", world: "Где это?"
   };
+  // Переключение цветовой темы с сохранением выбора.
+  const themeButtons = document.querySelectorAll("[data-theme-choice]");
+  const allowedThemes = ["ocean", "neon", "emerald", "gold", "blood"];
+  function applyTheme(theme) {
+    if (!allowedThemes.includes(theme)) theme = "ocean";
+    document.documentElement.dataset.theme = theme;
+    themeButtons.forEach(button => {
+      const active = button.dataset.themeChoice === theme;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const themeColor = {
+      ocean: "#080b16", neon: "#100810", emerald: "#06120e",
+      gold: "#121006", blood: "#12080d"
+    }[theme];
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor);
+  }
+  let savedTheme = "ocean";
+  try { savedTheme = localStorage.getItem("ali-gg-theme") || "ocean"; } catch (_) {}
+  applyTheme(savedTheme);
+  themeButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      const theme = button.dataset.themeChoice;
+      applyTheme(theme);
+      try { localStorage.setItem("ali-gg-theme", theme); } catch (_) {}
+    });
+  });
+
   document.querySelectorAll("[data-game]").forEach(card => {
     card.addEventListener("click", event => {
       event.preventDefault();
