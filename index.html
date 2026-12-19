@@ -1,93 +1,11 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b16">
-  <meta name="description" content="ALI-GG Games — игровая платформа с мини-играми.">
-  <title>ALI-GG Games</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
-</head>
-<body>
-  <canvas id="space" aria-hidden="true"></canvas>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
-  <main class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="ALI-GG Games — главная">
-        <span class="brand-symbol">A<span>•</span></span>
-        <span class="brand-name">ALI-GG <b>GAMES</b></span>
-      </a>
-      <div class="topbar-right">
-        <span class="online-status"><i></i> ИГРОВАЯ АРЕНА</span>
-        <div class="theme-picker" role="group" aria-label="Цветовая тема">
-          <span class="theme-label">ТЕМА</span>
-          <button class="theme-dot is-active" type="button" data-theme-choice="ocean" aria-label="Океан" aria-pressed="true"></button>
-          <button class="theme-dot" type="button" data-theme-choice="neon" aria-label="Неон" aria-pressed="false"></button>
-          <button class="theme-dot" type="button" data-theme-choice="emerald" aria-label="Изумруд" aria-pressed="false"></button>
-          <button class="theme-dot" type="button" data-theme-choice="gold" aria-label="Золото" aria-pressed="false"></button>
-          <button class="theme-dot" type="button" data-theme-choice="blood" aria-label="Рубин" aria-pressed="false"></button>
-        </div>
-      </div>
-    </header>
-
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span></span> ТВОЯ ТЕРРИТОРИЯ ИГРЫ</div>
-        <h1>ВЫБИРАЙ.<br><span>ИГРАЙ.</span> ПОБЕЖДАЙ.</h1>
-        <p>Шесть испытаний — одна игровая вселенная.<br>Выбирай режим и проверь свои навыки.</p>
-      </div>
-      <div class="hero-side" aria-hidden="true">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="hero-core">GG<span>+</span></div>
-        <div class="hero-caption">PLAYER<br><b>ONE</b></div>
-      </div>
-    </section>
-
-    <section class="section-heading">
-      <div><span class="section-kicker">АРКАДА / 01</span><h2>Выбери игру</h2></div>
-      <span class="game-count"><b>06</b> РЕЖИМОВ</span>
-    </section>
-
-    <section class="games-grid" aria-label="Выбор игры">
-      <a class="game-card" href="#game-number" data-game="number">
-        <div class="card-top"><span class="game-index">01 <i> / ЛОГИКА</i></span><span class="card-arrow">↗</span></div>
-        <div class="game-visual number-visual"><span class="number-ghost">?</span><span class="number-chip">0—100</span><span class="number-spark">✦</span></div>
-        <div class="card-bottom"><div><h3>Угадай число</h3><p>Найди загаданное число</p></div><span class="play-icon">▶</span></div>
-      </a>
-      <a class="game-card" href="#game-tetris" data-game="tetris">
-        <div class="card-top"><span class="game-index">02 <i> / РЕАКЦИЯ</i></span><span class="card-arrow">↗</span></div>
-        <div class="game-visual tetris-visual"><div class="tetris-piece piece-one"></div><div class="tetris-piece piece-two"></div><div class="tetris-piece piece-three"></div></div>
-        <div class="card-bottom"><div><h3>Тетрис</h3><p>Собери линии и набери очки</p></div><span class="play-icon">▶</span></div>
-      </a>
-      <a class="game-card" href="#game-mines" data-game="mines">
-        <div class="card-top"><span class="game-index">03 <i> / ВНИМАНИЕ</i></span><span class="card-arrow">↗</span></div>
-        <div class="game-visual mines-visual"><div class="mine-grid"><i></i><i></i><i></i><i></i><i class="revealed">2</i><i></i><i></i><i class="mine-cell">✹</i><i></i></div></div>
-        <div class="card-bottom"><div><h3>Сапёр</h3><p>Открой поле и избегай мин</p></div><span class="play-icon">▶</span></div>
-      </a>
-      <a class="game-card" href="#game-flags" data-game="flags">
-        <div class="card-top"><span class="game-index">04 <i> / ЭРУДИЦИЯ</i></span><span class="card-arrow">↗</span></div>
-        <div class="game-visual flags-visual"><div class="flag flag-one"></div><div class="flag flag-two"></div><div class="flag flag-three"></div><span class="flag-question">?</span></div>
-        <div class="card-bottom"><div><h3>Угадай флаг</h3><p>Проверь знания стран мира</p></div><span class="play-icon">▶</span></div>
-      </a>
-      <a class="game-card" href="#game-puzzle" data-game="puzzle">
-        <div class="card-top"><span class="game-index">05 <i> / СМЕКАЛКА</i></span><span class="card-arrow">↗</span></div>
-        <div class="game-visual puzzle-visual"><span>А</span><b>+</b><span>?</span><b>=</b><span>Я</span></div>
-        <div class="card-bottom"><div><h3>Ребусы</h3><p>Разгадай загадку по подсказкам</p></div><span class="play-icon">▶</span></div>
-      </a>
-      <a class="game-card" href="#game-world" data-game="world">
-        <div class="card-top"><span class="game-index">06 <i> / ГЕОГРАФИЯ</i></span><span class="card-arrow">↗</span></div>
-        <div class="game-visual world-visual"><div class="world-globe">◎</div><span class="map-pin">●</span><span class="coord">55°45' N<br>37°37' E</span></div>
-        <div class="card-bottom"><div><h3>Где это?</h3><p>Узнай место по панораме</p></div><span class="play-icon">▶</span></div>
-      </a>
-    </section>
-
-    <footer class="footer"><span>© ALI-GG GAMES</span><span>ИГРА НАЧИНАЕТСЯ ЗДЕСЬ</span><span>EST. 2026</span></footer>
-  </main>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-</body>
-</html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#061b20"><meta name="description" content="ALI-GG — шесть испытаний в мире древних руин."><title>ALI-GG — Мир испытаний</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script src="script.js" defer></script></head>
+<body><div class="world" aria-hidden="true"><div class="mist mist-a"></div><div class="mist mist-b"></div><div class="canopy left"></div><div class="canopy right"></div><div class="ruin left"></div><div class="ruin right"></div><div class="portal"><i></i><b></b></div><div class="torch left"><i></i></div><div class="torch right"><i></i></div><div class="ground"></div><div class="embers" id="embers"></div></div>
+<main class="app"><header class="topbar"><a class="brand" href="#" data-screen="home"><span class="brand-mark">A</span><span>ALI-GG<small>GAMES</small></span></a><div class="top-note">✦ ДРЕВНИЕ РУИНЫ · НОВЫЕ ИСПЫТАНИЯ</div><button class="sound-toggle" id="ambience-toggle" type="button" aria-pressed="false">✧ <span>ЭФФЕКТЫ</span></button></header>
+<section class="screen active" id="screen-home"><div class="home-content"><p class="eyebrow">ВОЙДИ В МИР ИСПЫТАНИЙ</p><h1>ALI-GG</h1><p class="subtitle">ТВОЁ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</p><div class="menu-list"><button class="parchment primary" data-screen="games"><span>Начать игру</span><i>✦</i></button><button class="parchment" data-screen="games"><span>Выбор игры</span><i>❖</i></button><button class="parchment" data-screen="levels"><span>Выбор уровня</span><i>⌑</i></button><button class="parchment" data-screen="settings"><span>Настройки</span><i>⚙</i></button><button class="parchment" data-screen="about"><span>О проекте</span><i>✧</i></button><button class="parchment" data-screen="achievements"><span>Достижения</span><i>♜</i></button></div><p class="home-foot">ШЕСТЬ ИСПЫТАНИЙ · ОДНА ЛЕГЕНДА</p></div></section>
+<section class="screen sub-screen" id="screen-games"><div class="panel-heading"><p class="eyebrow">ВЫБЕРИ СВОЁ ИСПЫТАНИЕ</p><h2>Игровой зал</h2><p>Каждая дверь ведёт к новому испытанию.</p></div><div class="games-grid"><button class="game-card" data-game="number"><span>?</span><b>Угадай число</b><small>ЛОГИКА · 0–100</small></button><button class="game-card" data-game="tetris"><span>▦</span><b>Тетрис</b><small>РЕАКЦИЯ · 100 ОЧКОВ</small></button><button class="game-card" data-game="mines"><span>✹</span><b>Сапёр</b><small>ВНИМАНИЕ · 10×10</small></button><button class="game-card" data-game="flags"><span>⚑</span><b>Угадай флаг</b><small>ЭРУДИЦИЯ · СТРАНЫ</small></button><button class="game-card" data-game="puzzle"><span>✧</span><b>Ребусы</b><small>СМЕКАЛКА · ЗАГАДКИ</small></button><button class="game-card" data-game="world"><span>⌖</span><b>Где это?</b><small>ГЕОГРАФИЯ · МИР</small></button></div><button class="parchment back" data-screen="home">← На главную</button></section>
+<section class="screen sub-screen" id="screen-levels"><div class="panel-heading"><p class="eyebrow">ПУТЬ ИСКАТЕЛЯ</p><h2>Выбор уровня</h2><p>Начни с первого шага и открывай новые испытания.</p></div><div class="level-list"><button class="level-card selected" data-level="easy"><strong>I</strong><span><b>Путник</b><small>Лёгкая сложность</small></span><i>ОТКРЫТО</i></button><button class="level-card" data-level="normal"><strong>II</strong><span><b>Искатель</b><small>Средняя сложность</small></span><i>СКОРО</i></button><button class="level-card" data-level="hard"><strong>III</strong><span><b>Хранитель</b><small>Высокая сложность</small></span><i>СКОРО</i></button></div><button class="parchment back" data-screen="home">← На главную</button></section>
+<section class="screen sub-screen" id="screen-settings"><div class="panel-heading"><p class="eyebrow">ТВОЁ ПУТЕШЕСТВИЕ</p><h2>Настройки</h2><p>Настрой игровой мир под себя.</p></div><div class="settings-list"><label class="setting-row"><span><b>Анимация частиц</b><small>Мерцание магической пыли</small></span><input id="particles-setting" type="checkbox" checked></label><label class="setting-row"><span><b>Движение фона</b><small>Лёгкое движение тумана</small></span><input id="motion-setting" type="checkbox" checked></label></div><button class="parchment back" data-screen="home">← На главную</button></section>
+<section class="screen sub-screen" id="screen-achievements"><div class="panel-heading"><p class="eyebrow">ТВОИ СВЕРШЕНИЯ</p><h2>Достижения</h2><p>Каждый великий путь начинается с первого шага.</p></div><div class="empty-state"><span>♜</span><b>Летопись пока пуста</b><small>Пройди испытания, чтобы здесь появились твои достижения.</small></div><button class="parchment back" data-screen="home">← На главную</button></section>
+<section class="screen sub-screen" id="screen-about"><div class="panel-heading"><p class="eyebrow">ЛЕГЕНДА НАЧИНАЕТСЯ</p><h2>О проекте</h2></div><div class="about-copy"><p><strong>ALI-GG Games</strong> — игровая вселенная из шести испытаний на логику, реакцию, внимательность и кругозор.</p><p>Исследуй древние залы, выбирай испытание и собирай собственную летопись побед.</p></div><button class="parchment back" data-screen="home">← На главную</button></section></main>
+<div class="modal" id="notice-modal" aria-hidden="true" role="dialog" aria-modal="true"><div class="modal-card"><span>✧</span><h2>Испытание готовится</h2><p id="notice-text"></p><button class="parchment" id="modal-close">Понятно</button></div></div><div class="toast" id="toast" role="status" aria-live="polite"></div></body></html>
