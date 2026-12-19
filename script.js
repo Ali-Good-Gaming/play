@@ -3,7 +3,8 @@
   const ctx = canvas?.getContext("2d");
   if (!canvas || !ctx) return;
 
-  let width = 0, height = 0, particles = [], pointer = { x: -1000, y: -1000 };
+  let width = 0, height = 0, particles = [];
+  const pointer = { x: -1000, y: -1000 };
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function resize() {
@@ -13,19 +14,21 @@
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(95, Math.floor(width * height / 14500));
+    const count = Math.min(115, Math.floor(width * height / 10500));
     particles = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: Math.random() * 1.35 + .35,
-      vx: (Math.random() - .5) * .17,
-      vy: (Math.random() - .5) * .17,
-      alpha: Math.random() * .48 + .12
+      x: Math.random() * width, y: Math.random() * height,
+      r: Math.random() * 1.5 + .35,
+      vx: (Math.random() - .5) * .22,
+      vy: (Math.random() - .5) * .22,
+      alpha: Math.random() * .48 + .12,
+      phase: Math.random() * Math.PI * 2
     }));
   }
 
+  let frame = 0;
   function draw() {
     ctx.clearRect(0, 0, width, height);
+    const time = frame * .012;
     for (const p of particles) {
       if (!reduceMotion) {
         p.x += p.vx;
@@ -36,57 +39,37 @@
         if (p.y > height + 5) p.y = -5;
       }
       const dx = pointer.x - p.x, dy = pointer.y - p.y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      const glow = distance < 145 ? (1 - distance / 145) * .5 : 0;
+      const distance = Math.hypot(dx, dy);
+      const glow = distance < 155 ? (1 - distance / 155) * .55 : 0;
+      const pulse = .82 + Math.sin(time + p.phase) * .18;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r + glow, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(123, 211, 245, ${Math.min(.85, p.alpha + glow)})`;
+      ctx.fillStyle = `rgba(123, 211, 245, ${Math.min(.9, (p.alpha + glow) * pulse)})`;
       ctx.fill();
     }
+    frame++;
     if (!reduceMotion) requestAnimationFrame(draw);
   }
 
   resize();
   draw();
-  window.addEventListener("resize", () => { resize(); if (reduceMotion) draw(); });
-  window.addEventListener("pointermove", (event) => {
+  window.addEventListener("resize", resize);
+  window.addEventListener("pointermove", event => {
     pointer.x = event.clientX;
     pointer.y = event.clientY;
   }, { passive: true });
-  window.addEventListener("pointerleave", () => { pointer.x = -1000; pointer.y = -1000; });
+  window.addEventListener("pointerleave", () => {
+    pointer.x = -1000;
+    pointer.y = -1000;
+  });
 
-  const toggleEffects = () => {
-    document.body.classList.toggle("effects-off");
-    const isOff = document.body.classList.contains("effects-off");
-    const desktop = document.getElementById("effectsToggle");
-    const mobile = document.getElementById("mobileEffects");
-    if (desktop) desktop.setAttribute("aria-label", isOff ? "Включить эффекты" : "Выключить эффекты");
-    if (mobile) mobile.innerHTML = isOff ? "<span>⚙</span>Включить" : "<span>⚙</span>Эффекты";
+  const names = {
+    number: "Угадай число", tetris: "Тетрис", mines: "Сапёр",
+    flags: "Угадай флаг", puzzle: "Ребусы", world: "Где это?"
   };
-  document.getElementById("effectsToggle")?.addEventListener("click", toggleEffects);
-  document.getElementById("mobileEffects")?.addEventListener("click", toggleEffects);
-
-  const sections = ["home", "games", "levels"].map(id => document.getElementById(id)).filter(Boolean);
-  const links = [...document.querySelectorAll(".nav-link, .mobile-nav-link")];
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      links.forEach(link => {
-        const target = link.getAttribute("href")?.slice(1);
-        link.classList.toggle("active", target === entry.target.id);
-      });
-    });
-  }, { rootMargin: "-35% 0px -55% 0px" });
-  sections.forEach(section => observer.observe(section));
-
-  // Game cards are visual previews for now; gameplay will be added in separate steps.
   document.querySelectorAll("[data-game]").forEach(card => {
     card.addEventListener("click", event => {
       event.preventDefault();
-      const names = {
-        number: "Угадай число", tetris: "Тетрис", mines: "Сапёр",
-        flags: "Угадай флаг", puzzle: "Ребусы", world: "Где это?"
-      };
       alert(`«${names[card.dataset.game]}» скоро появится. Сейчас мы собираем игровую арену!`);
     });
   });
