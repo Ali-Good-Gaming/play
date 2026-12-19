@@ -155,6 +155,7 @@ function closeModal() { modal.classList.remove("open"); modal.setAttribute("aria
 $("#modal-close").addEventListener("click", closeModal);
 modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
 document.addEventListener("keydown", event => {
+  if (event.key === "Enter" && $("#screen-number-game").classList.contains("active") && finished && $("#result-overlay")) { event.preventDefault(); $("#next-round")?.click(); return; }
   if (event.key === "Enter" && $("#screen-mines-game").classList.contains("active") && MINES.won) { event.preventDefault(); minesNext(); return; }
   if (event.key === "Escape") {
     closeModal();
@@ -224,7 +225,7 @@ ambience.addEventListener("click", () => {
 const T_COLS=10,T_ROWS=20,T_COLORS={I:"#69d5d0",O:"#e7bd72",T:"#b99ad6",S:"#91bd8c",Z:"#d98278",J:"#83a9c5",L:"#d9a45f"};
 const T_SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]],O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]],T:[[0,1,0],[1,1,1],[0,0,0]]};
 const TAudio={ctx:null,gain:null,enabled:true,init(){if(this.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;this.ctx=new AC();this.gain=this.ctx.createGain();this.gain.gain.value=.22;this.gain.connect(this.ctx.destination)},resume(){if(this.ctx&&this.ctx.state==="suspended")this.ctx.resume()},tone(freq,type="sine",duration=.09,volume=.6){if(!this.enabled)return;this.init();if(!this.ctx)return;this.resume();const o=this.ctx.createOscillator(),g=this.ctx.createGain(),now=this.ctx.currentTime;o.type=type;o.frequency.setValueAtTime(freq,now);g.gain.setValueAtTime(.12*volume,now);g.gain.exponentialRampToValueAtTime(.001,now+duration);o.connect(g);g.connect(this.gain);o.start(now);o.stop(now+duration)},move(){this.tone(155,"triangle",.045,.35)},rotate(){this.tone(310,"sine",.075,.45)},drop(){this.tone(105,"square",.13,.65);this.tone(58,"sawtooth",.18,.45)},lock(){this.tone(205,"triangle",.05,.35)},clear(lines){[440,554,659,880].slice(0,lines).forEach((n,i)=>setTimeout(()=>this.tone(n,"sine",.22,.55),i*55))},over(){this.tone(105,"sawtooth",.35,.55)}};
-const TGAME={active:false,paused:false,over:false,grid:[],bag:[],piece:null,next:null,score:0,started:0,raf:0,lastDrop:0,bs:30,keys:{},repeat:{},particles:[],shake:0,best:0,gravityTimer:null};
+const TGAME={active:false,paused:false,over:false,grid:[],bag:[],piece:null,next:null,score:0,started:0,raf:0,lastDrop:0,bs:30,keys:{},repeat:{},particles:[],floaters:[],flashes:[],shake:0,best:0,gravityTimer:null};
 const tc=id=>document.getElementById(id);
 const tctx=tc("tetris-board").getContext("2d");
 const tnext=tc("tetris-next-piece").getContext("2d");
