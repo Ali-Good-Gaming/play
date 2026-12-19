@@ -46,7 +46,158 @@ function startRound() {
   input.value = "";
   input.disabled = false;
   checkButton.disabled = false;
-  refreshBest();
+  
+/* ROUND IV: FLAG MASTER — country database and quiz adapted from game-flag */
+const FLAG_DATABASE=[
+            ["af", "🇦🇫", "Афганистан", "Afghanistan", "Asia"], ["al", "🇦🇱", "Албания", "Albania", "Europe"],
+            ["dz", "🇩🇿", "Алжир", "Algeria", "Africa"], ["ad", "🇦🇩", "Андорра", "Andorra", "Europe"],
+            ["ao", "🇦🇴", "Ангола", "Angola", "Africa"], ["ag", "🇦🇬", "Антигуа", "Antigua", "America"],
+            ["ar", "🇦🇷", "Аргентина", "Argentina", "America"], ["am", "🇦🇲", "Армения", "Armenia", "Asia"],
+            ["au", "🇦🇺", "Австралия", "Australia", "Oceania"], ["at", "🇦🇹", "Австрия", "Austria", "Europe"],
+            ["az", "🇦🇿", "Азербайджан", "Azerbaijan", "Asia"], ["bs", "🇧🇸", "Багамы", "Bahamas", "America"],
+            ["bh", "🇧🇭", "Бахрейн", "Bahrain", "Asia"], ["bd", "🇧🇩", "Бангладеш", "Bangladesh", "Asia"],
+            ["bb", "🇧🇧", "Барбадос", "Barbados", "America"], ["by", "🇧🇾", "Беларусь", "Belarus", "Europe"],
+            ["be", "🇧🇪", "Бельгия", "Belgium", "Europe"], ["bz", "🇧🇿", "Белиз", "Belize", "America"],
+            ["bj", "🇧🇯", "Бенин", "Benin", "Africa"], ["bt", "🇧🇹", "Бутан", "Bhutan", "Asia"],
+            ["bo", "🇧🇴", "Боливия", "Bolivia", "America"], ["ba", "🇧🇦", "Босния", "Bosnia", "Europe"],
+            ["bw", "🇧🇼", "Ботсвана", "Botswana", "Africa"], ["br", "🇧🇷", "Бразилия", "Brazil", "America"],
+            ["bn", "🇧🇳", "Бруней", "Brunei", "Asia"], ["bg", "🇧🇬", "Болгария", "Bulgaria", "Europe"],
+            ["bf", "🇧🇫", "Буркина-Фасо", "Burkina Faso", "Africa"], ["bi", "🇧🇮", "Бурунди", "Burundi", "Africa"],
+            ["kh", "🇰🇭", "Камбоджа", "Cambodia", "Asia"], ["cm", "🇨🇲", "Камерун", "Cameroon", "Africa"],
+            ["ca", "🇨🇦", "Канада", "Canada", "America"], ["cv", "🇨🇻", "Кабо-Верде", "Cape Verde", "Africa"],
+            ["cf", "🇨🇫", "ЦАР", "CAR", "Africa"], ["td", "🇹🇩", "Чад", "Chad", "Africa"],
+            ["cl", "🇨🇱", "Чили", "Chile", "America"], ["cn", "🇨🇳", "Китай", "China", "Asia"],
+            ["co", "🇨🇴", "Колумбия", "Colombia", "America"], ["km", "🇰🇲", "Коморы", "Comoros", "Africa"],
+            ["cg", "🇨🇬", "Конго", "Congo", "Africa"], ["cr", "🇨🇷", "Коста-Рика", "Costa Rica", "America"],
+            ["hr", "🇭🇷", "Хорватия", "Croatia", "Europe"], ["cu", "🇨🇺", "Куба", "Cuba", "America"],
+            ["cy", "🇨🇾", "Кипр", "Cyprus", "Europe"], ["cz", "🇨🇿", "Чехия", "Czechia", "Europe"],
+            ["dk", "🇩🇰", "Дания", "Denmark", "Europe"], ["dj", "🇩🇯", "Джибути", "Djibouti", "Africa"],
+            ["dm", "🇩🇲", "Доминика", "Dominica", "America"], ["do", "🇩🇴", "Доминикана", "Dominican Rep.", "America"],
+            ["ec", "🇪🇨", "Эквадор", "Ecuador", "America"], ["eg", "🇪🇬", "Египет", "Egypt", "Africa"],
+            ["sv", "🇸🇻", "Сальвадор", "El Salvador", "America"], ["gq", "🇬🇶", "Экв. Гвинея", "Eq. Guinea", "Africa"],
+            ["er", "🇪🇷", "Эритрея", "Eritrea", "Africa"], ["ee", "🇪🇪", "Эстония", "Estonia", "Europe"],
+            ["et", "🇪🇹", "Эфиопия", "Ethiopia", "Africa"], ["fj", "🇫🇯", "Фиджи", "Fiji", "Oceania"],
+            ["fi", "🇫🇮", "Финляндия", "Finland", "Europe"], ["fr", "🇫🇷", "Франция", "France", "Europe"],
+            ["ga", "🇬🇦", "Габон", "Gabon", "Africa"], ["gm", "🇬🇲", "Гамбия", "Gambia", "Africa"],
+            ["ge", "🇬🇪", "Грузия", "Georgia", "Asia"], ["de", "🇩🇪", "Германия", "Germany", "Europe"],
+            ["gh", "🇬🇭", "Гана", "Ghana", "Africa"], ["gr", "🇬🇷", "Греция", "Greece", "Europe"],
+            ["gd", "🇬🇩", "Гренада", "Grenada", "America"], ["gt", "🇬🇹", "Гватемала", "Guatemala", "America"],
+            ["gn", "🇬🇳", "Гвинея", "Guinea", "Africa"], ["gw", "🇬🇼", "Гвинея-Бисау", "Guinea-Bissau", "Africa"],
+            ["gy", "🇬🇾", "Гайана", "Guyana", "America"], ["ht", "🇭🇹", "Гаити", "Haiti", "America"],
+            ["hn", "🇭🇳", "Гондурас", "Honduras", "America"], ["hu", "🇭🇺", "Венгрия", "Hungary", "Europe"],
+            ["is", "🇮🇸", "Исландия", "Iceland", "Europe"], ["in", "🇮🇳", "Индия", "India", "Asia"],
+            ["id", "🇮🇩", "Индонезия", "Indonesia", "Asia"], ["ir", "🇮🇷", "Иран", "Iran", "Asia"],
+            ["iq", "🇮🇶", "Ирак", "Iraq", "Asia"], ["ie", "🇮🇪", "Ирландия", "Ireland", "Europe"],
+            ["it", "🇮🇹", "Италия", "Italy", "Europe"], ["jm", "🇯🇲", "Ямайка", "Jamaica", "America"],
+            ["jp", "🇯🇵", "Япония", "Japan", "Asia"], ["jo", "🇯🇴", "Иордания", "Jordan", "Asia"],
+            ["kz", "🇰🇿", "Казахстан", "Kazakhstan", "Asia"], ["ke", "🇰🇪", "Кения", "Kenya", "Africa"],
+            ["ki", "🇰🇮", "Кирибати", "Kiribati", "Oceania"], ["kp", "🇰🇵", "Сев. Корея", "North Korea", "Asia"],
+            ["kr", "🇰🇷", "Юж. Корея", "South Korea", "Asia"], ["kw", "🇰🇼", "Кувейт", "Kuwait", "Asia"],
+            ["kg", "🇰🇬", "Кыргызстан", "Kyrgyzstan", "Asia"], ["la", "🇱🇦", "Лаос", "Laos", "Asia"],
+            ["lv", "🇱🇻", "Латвия", "Latvia", "Europe"], ["lb", "🇱🇧", "Ливан", "Lebanon", "Asia"],
+            ["ls", "🇱🇸", "Лесото", "Lesotho", "Africa"], ["lr", "🇱🇷", "Либерия", "Liberia", "Africa"],
+            ["ly", "🇱🇾", "Ливия", "Libya", "Africa"], ["li", "🇱🇮", "Лихтенштейн", "Liechtenstein", "Europe"],
+            ["lt", "🇱🇹", "Литва", "Lithuania", "Europe"], ["lu", "🇱🇺", "Люксембург", "Luxembourg", "Europe"],
+            ["mg", "🇲🇬", "Мадагаскар", "Madagascar", "Africa"], ["mw", "🇲🇼", "Малави", "Malawi", "Africa"],
+            ["my", "🇲🇾", "Малайзия", "Malaysia", "Asia"], ["mv", "🇲🇻", "Мальдивы", "Maldives", "Asia"],
+            ["ml", "🇲🇱", "Мали", "Mali", "Africa"], ["mt", "🇲🇹", "Мальта", "Malta", "Europe"],
+            ["mh", "🇲🇭", "Маршалловы о-ва", "Marshall Is.", "Oceania"], ["mr", "🇲🇷", "Мавритания", "Mauritania", "Africa"],
+            ["mu", "🇲🇺", "Маврикий", "Mauritius", "Africa"], ["mx", "🇲🇽", "Мексика", "Mexico", "America"],
+            ["fm", "🇫🇲", "Микронезия", "Micronesia", "Oceania"], ["md", "🇲🇩", "Молдова", "Moldova", "Europe"],
+            ["mc", "🇲🇨", "Монако", "Monaco", "Europe"], ["mn", "🇲🇳", "Монголия", "Mongolia", "Asia"],
+            ["me", "🇲🇪", "Черногория", "Montenegro", "Europe"], ["ma", "🇲🇦", "Марокко", "Morocco", "Africa"],
+            ["mz", "🇲🇿", "Мозамбик", "Mozambique", "Africa"], ["mm", "🇲🇲", "Мьянма", "Myanmar", "Asia"],
+            ["na", "🇳🇦", "Намибия", "Namibia", "Africa"], ["nr", "🇳🇷", "Науру", "Nauru", "Oceania"],
+            ["np", "🇳🇵", "Непал", "Nepal", "Asia"], ["nl", "🇳🇱", "Нидерланды", "Netherlands", "Europe"],
+            ["nz", "🇳🇿", "Новая Зеландия", "New Zealand", "Oceania"], ["ni", "🇳🇮", "Никарагуа", "Nicaragua", "America"],
+            ["ne", "🇳🇪", "Нигер", "Niger", "Africa"], ["ng", "🇳🇬", "Нигерия", "Nigeria", "Africa"],
+            ["mk", "🇲🇰", "Сев. Македония", "North Macedonia", "Europe"], ["no", "🇳🇴", "Норвегия", "Norway", "Europe"],
+            ["om", "🇴🇲", "Оман", "Oman", "Asia"], ["pk", "🇵🇰", "Пакистан", "Pakistan", "Asia"],
+            ["pw", "🇵🇼", "Палау", "Palau", "Oceania"], ["pa", "🇵🇦", "Панама", "Panama", "America"],
+            ["pg", "🇵🇬", "Папуа-Н.Гвинея", "Papua New Guinea", "Oceania"], ["py", "🇵🇾", "Парагвай", "Paraguay", "America"],
+            ["pe", "🇵🇪", "Перу", "Peru", "America"], ["ph", "🇵🇭", "Филиппины", "Philippines", "Asia"],
+            ["pl", "🇵🇱", "Польша", "Poland", "Europe"], ["pt", "🇵🇹", "Португалия", "Portugal", "Europe"],
+            ["qa", "🇶🇦", "Катар", "Qatar", "Asia"], ["ro", "🇷🇴", "Румыния", "Romania", "Europe"],
+            ["ru", "🇷🇺", "Россия", "Russia", "Europe"], ["rw", "🇷🇼", "Руанда", "Rwanda", "Africa"],
+            ["kn", "🇰🇳", "Сент-Китс", "Saint Kitts", "America"], ["lc", "🇱🇨", "Сент-Люсия", "Saint Lucia", "America"],
+            ["vc", "🇻🇨", "Сент-Винсент", "Saint Vincent", "America"], ["ws", "🇼🇸", "Самоа", "Samoa", "Oceania"],
+            ["sm", "🇸🇲", "Сан-Марино", "San Marino", "Europe"], ["st", "🇸🇹", "Сан-Томе", "Sao Tome", "Africa"],
+            ["sa", "🇸🇦", "Саудовская Аравия", "Saudi Arabia", "Asia"], ["sn", "🇸🇳", "Сенегал", "Senegal", "Africa"],
+            ["rs", "🇷🇸", "Сербия", "Serbia", "Europe"], ["sc", "🇸🇨", "Сейшелы", "Seychelles", "Africa"],
+            ["sl", "🇸🇱", "Сьерра-Леоне", "Sierra Leone", "Africa"], ["sg", "🇸🇬", "Сингапур", "Singapore", "Asia"],
+            ["sk", "🇸🇰", "Словакия", "Slovakia", "Europe"], ["si", "🇸🇮", "Словения", "Slovenia", "Europe"],
+            ["sb", "🇸🇧", "Соломоновы о-ва", "Solomon Is.", "Oceania"], ["so", "🇸🇴", "Сомали", "Somalia", "Africa"],
+            ["za", "🇿🇦", "ЮАР", "South Africa", "Africa"], ["es", "🇪🇸", "Испания", "Spain", "Europe"],
+            ["lk", "🇱🇰", "Шри-Ланка", "Sri Lanka", "Asia"], ["sd", "🇸🇩", "Судан", "Sudan", "Africa"],
+            ["sr", "🇸🇷", "Суринам", "Suriname", "America"], ["se", "🇸🇪", "Швеция", "Sweden", "Europe"],
+            ["ch", "🇨🇭", "Швейцария", "Switzerland", "Europe"], ["sy", "🇸🇾", "Сирия", "Syria", "Asia"],
+            ["tw", "🇹🇼", "Тайвань", "Taiwan", "Asia"], ["tj", "🇹🇯", "Таджикистан", "Tajikistan", "Asia"],
+            ["tz", "🇹🇿", "Танзания", "Tanzania", "Africa"], ["th", "🇹🇭", "Таиланд", "Thailand", "Asia"],
+            ["tl", "🇹🇱", "Тимор-Лешти", "Timor-Leste", "Asia"], ["tg", "🇹🇬", "Того", "Togo", "Africa"],
+            ["to", "🇹🇴", "Тонга", "Tonga", "Oceania"], ["tt", "🇹🇹", "Тринидад", "Trinidad", "America"],
+            ["tn", "🇹🇳", "Тунис", "Tunisia", "Africa"], ["tr", "🇹🇷", "Турция", "Turkey", "Asia"],
+            ["tm", "🇹🇲", "Туркменистан", "Turkmenistan", "Asia"], ["tv", "🇹🇻", "Тувалу", "Tuvalu", "Oceania"],
+            ["ug", "🇺🇬", "Уганда", "Uganda", "Africa"], ["ua", "🇺🇦", "Украина", "Ukraine", "Europe"],
+            ["ae", "🇦🇪", "ОАЭ", "UAE", "Asia"], ["gb", "🇬🇧", "Великобритания", "UK", "Europe"],
+            ["us", "🇺🇸", "США", "USA", "America"], ["uy", "🇺🇾", "Уругвай", "Uruguay", "America"],
+            ["uz", "🇺🇿", "Узбекистан", "Uzbekistan", "Asia"], ["vu", "🇻🇺", "Вануату", "Vanuatu", "Oceania"],
+            ["va", "🇻🇦", "Ватикан", "Vatican", "Europe"], ["ve", "🇻🇪", "Венесуэла", "Venezuela", "America"],
+            ["vn", "🇻🇳", "Вьетнам", "Vietnam", "Asia"], ["ye", "🇾🇪", "Йемен", "Yemen", "Asia"],
+            ["zm", "🇿🇲", "Замбия", "Zambia", "Africa"], ["zw", "🇿🇼", "Зимбабве", "Zimbabwe", "Africa"]
+        ];
+const FLAGROUND={active:false,queue:[],total:10,index:0,score:0,locked:false,startedAt:0,won:false,nextTimer:null};
+function flagShuffle(items){const arr=items.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function flagElapsed(){const ms=Math.max(0,Date.now()-FLAGROUND.startedAt);return String(Math.floor(ms/60000)).padStart(2,"0")+":"+String(Math.floor(ms/1000)%60).padStart(2,"0")}
+function flagStart(){
+  if(FLAGROUND.nextTimer){clearTimeout(FLAGROUND.nextTimer);FLAGROUND.nextTimer=null}
+  stopTimer();finished=true;TGAME.active=false;MINES.active=false;minesStop();FLAGROUND.active=true;FLAGROUND.index=0;FLAGROUND.score=0;FLAGROUND.locked=false;FLAGROUND.won=false;FLAGROUND.startedAt=Date.now();FLAGROUND.queue=flagShuffle(FLAG_DATABASE).slice(0,FLAGROUND.total);
+  showScreen("flags-game");mEl("flags-result").classList.remove("open");flagRender();
+}
+function flagRender(){
+  if(!FLAGROUND.active)return;
+  if(FLAGROUND.index>=FLAGROUND.total){flagFinish();return}
+  FLAGROUND.locked=false;
+  const current=FLAGROUND.queue[FLAGROUND.index];
+  mEl("flags-score").textContent=FLAGROUND.score+" / "+FLAGROUND.total;
+  mEl("flags-progress-text").textContent=(FLAGROUND.index+1)+" / "+FLAGROUND.total;
+  mEl("flags-progress-fill").style.width=(FLAGROUND.index/FLAGROUND.total*100)+"%";
+  mEl("flags-time").textContent=flagElapsed();
+  const flag=mEl("flags-emoji");flag.textContent=current[1];flag.classList.remove("pop");void flag.offsetWidth;flag.classList.add("pop");
+  const options=flagShuffle([current,...flagShuffle(FLAG_DATABASE.filter(item=>item!==current)).slice(0,3)]);
+  const container=mEl("flags-options");container.replaceChildren();
+  options.forEach(option=>{
+    const button=document.createElement("button");button.type="button";button.className="flags-option";button.textContent=option[2];button.addEventListener("click",()=>flagAnswer(option,button,current));container.appendChild(button);
+  });
+  const feedback=mEl("flags-feedback");feedback.className="flags-feedback";feedback.textContent="Выбери правильный ответ";
+}
+function flagAnswer(selected,button,correct){
+  if(!FLAGROUND.active||FLAGROUND.locked)return;FLAGROUND.locked=true;
+  const buttons=[...mEl("flags-options").querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
+  const good=selected===correct;
+  if(good){FLAGROUND.score++;button.classList.add("correct");mEl("flags-feedback").textContent="Верно! Это "+correct[2]+".";mEl("flags-feedback").className="flags-feedback good"}
+  else{button.classList.add("wrong");const correctButton=buttons.find(b=>b.textContent===correct[2]);if(correctButton)correctButton.classList.add("correct");mEl("flags-feedback").textContent="Правильный ответ: "+correct[2];mEl("flags-feedback").className="flags-feedback bad"}
+  mEl("flags-score").textContent=FLAGROUND.score+" / "+FLAGROUND.total;
+  FLAGROUND.nextTimer=setTimeout(()=>{FLAGROUND.index++;flagRender()},850);
+}
+function flagFinish(){
+  FLAGROUND.active=false;FLAGROUND.won=FLAGROUND.score>=7;
+  mEl("flags-progress-fill").style.width="100%";mEl("flags-progress-text").textContent=FLAGROUND.total+" / "+FLAGROUND.total;mEl("flags-time").textContent=flagElapsed();
+  mEl("flags-result-symbol").textContent=FLAGROUND.won?"✦":"⚑";
+  mEl("flags-result-title").textContent=FLAGROUND.won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"РАУНД НЕ ПРОЙДЕН";
+  mEl("flags-result-copy").textContent=FLAGROUND.won?"Ты правильно определил не менее семи стран из десяти. Путь открыт.":"Нужно набрать минимум 7 правильных ответов из 10. Попробуй ещё раз.";
+  mEl("flags-result-score").textContent=FLAGROUND.score+" / "+FLAGROUND.total;
+  mEl("flags-result-time").textContent=flagElapsed();
+  mEl("flags-next").hidden=!FLAGROUND.won;
+  mEl("flags-result").classList.add("open");
+}
+function flagNext(){if(!FLAGROUND.won)return;showToast("Пятое испытание ещё готовится.");}
+function flagExit(){if(FLAGROUND.nextTimer){clearTimeout(FLAGROUND.nextTimer);FLAGROUND.nextTimer=null}FLAGROUND.active=false;showScreen("home")}
+mEl("flags-next").addEventListener("click",flagNext);
+mEl("flags-retry").addEventListener("click",flagStart);
+mEl("flags-home").addEventListener("click",flagExit);
+mEl("flags-quit").addEventListener("click",flagExit);
+
+refreshBest();
   updateTimer();
   timerId = window.setInterval(updateTimer, 100);
   window.setTimeout(() => { if (!finished && $("#screen-number-game").classList.contains("active")) input.focus(); }, 80);
@@ -157,6 +308,7 @@ modal.addEventListener("click", event => { if (event.target === modal) closeModa
 document.addEventListener("keydown", event => {
   if (event.key === "Enter" && $("#screen-number-game").classList.contains("active") && finished && $("#result-overlay")) { event.preventDefault(); $("#next-round")?.click(); return; }
   if (event.key === "Enter" && $("#screen-mines-game").classList.contains("active") && MINES.won) { event.preventDefault(); minesNext(); return; }
+  if (event.key === "Enter" && $("#screen-flags-game").classList.contains("active") && FLAGROUND.won && $("#flags-result").classList.contains("open")) { event.preventDefault(); flagNext(); return; }
   if (event.key === "Escape") {
     closeModal();
     if ($("#screen-number-game").classList.contains("active")) { stopTimer(); finished = true; showScreen("home"); }
@@ -261,14 +413,14 @@ tc("tetris-resume").addEventListener("click",tPause);tc("tetris-pause-exit").add
 
 
 /* ROUND III: MINESWEEPER 10x10 */
-const MINES = { size:10, total:10, cells:[], active:false, first:true, flags:0, opened:0, seconds:0, timer:null, startedAt:0, won:false, holdTimer:null, held:false };
+const MINES = { size:10, total:10, cells:[], active:false, first:true, flags:0, opened:0, seconds:0, timer:null, startedAt:0, won:false, holdTimer:null, held:false, resultTimer:null };
 const mEl = id => document.getElementById(id);
 function minesTime(){return String(Math.floor(MINES.seconds/60)).padStart(2,"0")+":"+String(MINES.seconds%60).padStart(2,"0")}
 function minesHud(){mEl("mines-left").textContent=String(Math.max(0,MINES.total-MINES.flags));mEl("mines-time").textContent=minesTime()}
 function minesStop(){if(MINES.timer){clearInterval(MINES.timer);MINES.timer=null}if(MINES.holdTimer){clearTimeout(MINES.holdTimer);MINES.holdTimer=null}}
 function minesStart(){
   stopTimer();finished=true;TGAME.active=false;TGAME.paused=false;cancelAnimationFrame(TGAME.raf);Object.keys(TINPUT.timers).forEach(k=>TINPUT.clear(k));
-  minesStop();MINES.active=true;MINES.first=true;MINES.flags=0;MINES.opened=0;MINES.seconds=0;MINES.startedAt=0;MINES.won=false;MINES.held=false;
+  minesStop();if(MINES.resultTimer){clearTimeout(MINES.resultTimer);MINES.resultTimer=null}MINES.active=true;MINES.first=true;MINES.flags=0;MINES.opened=0;MINES.seconds=0;MINES.startedAt=0;MINES.won=false;MINES.held=false;
   showScreen("mines-game");mEl("mines-result").classList.remove("open");minesHud();minesBuild();
 }
 function minesBuild(){
@@ -305,21 +457,26 @@ function minesGenerate(safeR,safeC){
 function minesOpen(cell){
   if(!MINES.active||cell.open||cell.flag)return;
   if(MINES.first){MINES.first=false;minesGenerate(cell.r,cell.c);MINES.startedAt=Date.now();MINES.timer=setInterval(()=>{if(!MINES.active)return;MINES.seconds=Math.floor((Date.now()-MINES.startedAt)/1000);minesHud()},250)}
-  if(cell.mine){cell.open=true;cell.el.classList.add("open","mine-hit");cell.el.textContent="✹";minesFinish(false);return}
+  if(cell.mine){cell.open=true;cell.el.classList.add("open","mine-hit","mine-explode");cell.el.textContent="✹";minesFinish(false);return}
   const queue=[cell],seen=new Set();
-  while(queue.length){const current=queue.shift(),key=current.r+","+current.c;if(seen.has(key)||current.open||current.flag||current.mine)continue;seen.add(key);current.open=true;MINES.opened++;current.el.classList.add("open");current.el.setAttribute("aria-label",current.count?String(current.count):"Пустая клетка");if(current.count){current.el.textContent=String(current.count);current.el.classList.add("n"+current.count)}else{for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const next=MINES.cells[current.r+dr]?.[current.c+dc];if(next&&!next.open&&!next.flag&&!next.mine)queue.push(next)}}}
+  while(queue.length){const current=queue.shift(),key=current.r+","+current.c;if(seen.has(key)||current.open||current.flag||current.mine)continue;seen.add(key);current.open=true;MINES.opened++;current.el.classList.add("open","mine-opening");current.el.style.animationDelay=Math.min(MINES.opened*12,180)+"ms";current.el.setAttribute("aria-label",current.count?String(current.count):"Пустая клетка");if(current.count){current.el.textContent=String(current.count);current.el.classList.add("n"+current.count)}else{for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const next=MINES.cells[current.r+dr]?.[current.c+dc];if(next&&!next.open&&!next.flag&&!next.mine)queue.push(next)}}}
   if(MINES.opened===MINES.size*MINES.size-MINES.total)minesFinish(true);
 }
 function minesFlag(cell){
   if(!MINES.active||cell.open)return;
-  cell.flag=!cell.flag;MINES.flags+=cell.flag?1:-1;cell.el.classList.toggle("flagged",cell.flag);cell.el.textContent=cell.flag?"🚩":"";cell.el.setAttribute("aria-label",cell.flag?"Флажок":"Закрытая клетка");minesHud();
+  cell.flag=!cell.flag;MINES.flags+=cell.flag?1:-1;cell.el.classList.toggle("flagged",cell.flag);cell.el.classList.remove("mine-flag-pop");if(cell.flag){void cell.el.offsetWidth;cell.el.classList.add("mine-flag-pop")}cell.el.textContent=cell.flag?"🚩":"";cell.el.setAttribute("aria-label",cell.flag?"Флажок":"Закрытая клетка");minesHud();
 }
 function minesFinish(won){
   if(!MINES.active)return;MINES.active=false;MINES.won=won;minesStop();if(MINES.startedAt)MINES.seconds=Math.floor((Date.now()-MINES.startedAt)/1000);minesHud();
-  for(const row of MINES.cells)for(const cell of row){if(cell.mine){cell.el.classList.add("open","mine-revealed");cell.el.classList.remove("flagged");cell.el.textContent="✹";cell.el.setAttribute("aria-label","Мина")}else if(cell.flag){cell.el.classList.add("wrong-flag")}}
-  mEl("mines-result-symbol").textContent=won?"✦":"✹";mEl("mines-result-title").textContent=won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"МИНА ОБНАРУЖЕНА";mEl("mines-result-copy").textContent=won?"Все безопасные клетки открыты. Путь к следующему испытанию открыт.":"Попробуй ещё раз — первая клетка снова будет безопасной.";mEl("mines-result-time").textContent=minesTime();mEl("mines-next").hidden=!won;mEl("mines-result").classList.add("open");
+  let revealIndex=0;
+  for(const row of MINES.cells)for(const cell of row){
+    if(cell.mine){cell.el.classList.add("open","mine-revealed","mine-reveal-stagger");cell.el.classList.remove("flagged");cell.el.style.animationDelay=(revealIndex*22)+"ms";cell.el.textContent="✹";cell.el.setAttribute("aria-label","Мина");revealIndex++}
+    else if(cell.flag){cell.el.classList.add("wrong-flag")}
+  }
+  mEl("mines-result-symbol").textContent=won?"✦":"✹";mEl("mines-result-title").textContent=won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"МИНА ОБНАРУЖЕНА";mEl("mines-result-copy").textContent=won?"Все безопасные клетки открыты. Путь к следующему испытанию открыт.":"Попробуй ещё раз — первая клетка снова будет безопасной.";mEl("mines-result-time").textContent=minesTime();mEl("mines-next").hidden=!won;
+  MINES.resultTimer=setTimeout(()=>{if(!MINES.active)mEl("mines-result").classList.add("open")},Math.min(650,revealIndex*22+180));
 }
-function minesNext(){if(!MINES.won)return;showToast("Следующее испытание скоро откроется.");}
+function minesNext(){if(!MINES.won)return;flagStart();}
 mEl("mines-reset").addEventListener("click",minesStart);mEl("mines-retry").addEventListener("click",minesStart);mEl("mines-next").addEventListener("click",minesNext);mEl("mines-home").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});mEl("mines-quit").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});
 
 refreshBest();
