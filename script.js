@@ -81,7 +81,7 @@ function showResult(elapsed) {
   const attemptWord = attempts === 1 ? "попытку" : attempts < 5 ? "попытки" : "попыток";
   overlay.innerHTML = '<div class="result-card"><div class="result-seal">✦</div><h3>Испытание пройдено!</h3><p>Ты нашёл тайное число за ' + attempts + ' ' + attemptWord + '.</p><strong class="result-time">' + formatTime(elapsed) + '</strong><p>' + (isRecord ? "Новый рекорд! Твоё имя вписано в летопись." : "Раунд завершён. Попробуй побить свой рекорд.") + '</p><div class="result-buttons"><button class="parchment" id="next-round" type="button">Следующий раунд</button><button class="parchment" id="result-home" type="button">В главное меню</button></div></div>';
   $("#number-shell-anchor").appendChild(overlay);
-  $("#next-round").addEventListener("click", startRound);
+  $("#next-round").addEventListener("click", startTetris);
   $("#result-home").addEventListener("click", () => { stopTimer(); showScreen("home"); });
   burstConfetti();
 }
@@ -138,12 +138,14 @@ $$("[data-screen]").forEach(button => button.addEventListener("click", event => 
   event.preventDefault();
   const name = button.dataset.screen;
   if (name === "number-game") openNumberGame();
+  else if (name === "tetris-game") startTetris();
   else { stopTimer(); showScreen(name); }
 }));
 const gameNames = { number: "Угадай число", tetris: "Тетрис", mines: "Сапёр", flags: "Угадай флаг", puzzle: "Ребусы", world: "Где это?" };
 const modal = $("#notice-modal"), modalText = $("#notice-text");
 $$("[data-game]").forEach(button => button.addEventListener("click", () => {
   if (button.dataset.game === "number") { openNumberGame(); return; }
+  if (button.dataset.game === "tetris") { startTetris(); return; }
   modalText.textContent = "Испытание «" + gameNames[button.dataset.game] + "» появится в следующем обновлении.";
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
@@ -155,6 +157,7 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeModal();
     if ($("#screen-number-game").classList.contains("active")) { stopTimer(); finished = true; showScreen("home"); }
+    if ($("#screen-tetris-game").classList.contains("active")) tPause();
   }
 });
 const toast = $("#toast");
@@ -214,5 +217,39 @@ ambience.addEventListener("click", () => {
   ambience.querySelector("span").textContent = enabled ? "ЭФФЕКТЫ ВКЛ." : "ЭФФЕКТЫ";
   showToast(enabled ? "Магическая атмосфера усилена." : "Дополнительные эффекты отключены.");
 });
+
+/* ROUND II: TETRIS ENGINE — mechanics adapted from the prototype */
+const T_COLS=10,T_ROWS=20,T_COLORS={I:"#69d5d0",O:"#e7bd72",T:"#b99ad6",S:"#91bd8c",Z:"#d98278",J:"#83a9c5",L:"#d9a45f"};
+const T_SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]],O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]],T:[[0,1,0],[1,1,1],[0,0,0]]};
+const TGAME={active:false,paused:false,over:false,grid:[],bag:[],piece:null,next:null,held:null,canHold:true,score:0,started:0,raf:0,lastDrop:0,bs:30,keys:{},repeat:{},particles:[],best:0};
+const tc=id=>document.getElementById(id);
+const tctx=tc("tetris-board").getContext("2d");
+const tnext=tc("tetris-next-piece").getContext("2d"),thold=tc("tetris-hold").getContext("2d");
+function tFormat(ms){let n=Math.max(0,ms);return String(Math.floor(n/60000)).padStart(2,"0")+":"+String(Math.floor(n/1000)%60).padStart(2,"0")+"."+Math.floor(n%1000/100)}
+function tBag(){if(!TGAME.bag.length)TGAME.bag="IJLOSTZ".split("").sort(()=>Math.random()-.5);return TGAME.bag.pop()}
+function tClone(m){return m.map(r=>r.slice())}
+function tCollide(dx,dy,m=TGAME.piece.matrix){return m.some((r,y)=>r.some((v,x)=>v&&(TGAME.piece.x+x+dx<0||TGAME.piece.x+x+dx>=T_COLS||TGAME.piece.y+y+dy>=T_ROWS||(TGAME.piece.y+y+dy>=0&&TGAME.grid[TGAME.piece.y+y+dy][TGAME.piece.x+x+dx]))))}
+function tSpawn(){TGAME.piece={type:TGAME.next,matrix:tClone(T_SHAPES[TGAME.next]),x:3,y:0};TGAME.next=tBag();TGAME.canHold=true;if(tCollide(0,0))tEnd(false)}
+function tPreview(ctx,type){ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);if(!type)return;let m=T_SHAPES[type],b=18,ox=(ctx.canvas.width-m[0].length*b)/2,oy=(ctx.canvas.height-m.length*b)/2; m.forEach((r,y)=>r.forEach((v,x)=>{if(v){ctx.fillStyle=T_COLORS[type];ctx.fillRect(ox+x*b+1,oy+y*b+1,b-2,b-2)}}))}
+function tBlock(ctx,x,y,color,ghost=false){let b=TGAME.bs;if(ghost){ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.strokeRect(x*b+3,y*b+3,b-6,b-6);return}ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=8;ctx.fillRect(x*b+2,y*b+2,b-4,b-4);ctx.shadowBlur=0;ctx.fillStyle="#ffffff55";ctx.fillRect(x*b+3,y*b+3,b-6,Math.max(3,b*.25))}
+function tDraw(){let c=tctx;c.clearRect(0,0,c.canvas.width,c.canvas.height);c.strokeStyle="#b9d5d022";c.lineWidth=1;c.beginPath();for(let x=0;x<=T_COLS;x++){c.moveTo(x*TGAME.bs,0);c.lineTo(x*TGAME.bs,T_ROWS*TGAME.bs)}for(let y=0;y<=T_ROWS;y++){c.moveTo(0,y*TGAME.bs);c.lineTo(T_COLS*TGAME.bs,y*TGAME.bs)}c.stroke();TGAME.grid.forEach((r,y)=>r.forEach((v,x)=>{if(v)tBlock(c,x,y,T_COLORS[v])}));if(TGAME.piece){let gy=TGAME.piece.y;while(!tCollide(0,gy-TGAME.piece.y+1))gy++;TGAME.piece.matrix.forEach((r,y)=>r.forEach((v,x)=>{if(v)tBlock(c,TGAME.piece.x+x,gy+y,"#d4c29b",true)}));TGAME.piece.matrix.forEach((r,y)=>r.forEach((v,x)=>{if(v)tBlock(c,TGAME.piece.x+x,TGAME.piece.y+y,T_COLORS[TGAME.piece.type])}))}tPreview(tnext,TGAME.next);tPreview(thold,TGAME.held)}
+function tResize(){let wrap=document.querySelector(".tetris-board-wrap");if(!wrap)return;let b=Math.floor(wrap.clientWidth/T_COLS);TGAME.bs=b;let cv=tc("tetris-board");cv.width=b*T_COLS;cv.height=b*T_ROWS;if(TGAME.active)tDraw()}
+function tUI(){tc("tetris-score").textContent=TGAME.score;tc("tetris-timer").textContent=tFormat(Date.now()-TGAME.started);tPreview(tnext,TGAME.next);tPreview(thold,TGAME.held)}
+function tMove(dx,dy){if(!TGAME.active||TGAME.paused||TGAME.over)return;if(!tCollide(dx,dy)){TGAME.piece.x+=dx;TGAME.piece.y+=dy;if(dy>0)TGAME.score+=1;tDraw();tUI()}}
+function tRotate(){if(!TGAME.active||TGAME.paused||TGAME.over)return;let m=TGAME.piece.matrix,rot=m[0].map((_,i)=>m.map(r=>r[i]).reverse());for(let kick of [0,1,-1,2,-2])if(!tCollide(kick,0,rot)){TGAME.piece.x+=kick;TGAME.piece.matrix=rot;tDraw();return}}
+function tLock(){TGAME.piece.matrix.forEach((r,y)=>r.forEach((v,x)=>{if(v){let yy=TGAME.piece.y+y;if(yy>=0)TGAME.grid[yy][TGAME.piece.x+x]=TGAME.piece.type}}));let cleared=0;for(let y=T_ROWS-1;y>=0;y--)if(TGAME.grid[y].every(Boolean)){TGAME.grid.splice(y,1);TGAME.grid.unshift(Array(T_COLS).fill(0));cleared++;y++}if(cleared){TGAME.score+=[0,100,300,500,800][cleared];if(TGAME.score>=100){TGAME.score=Math.max(100,TGAME.score)}}tSpawn();tUI();tDraw();if(TGAME.score>=100)tEnd(true)}
+function tDrop(){if(!TGAME.active||TGAME.paused||TGAME.over)return;while(!tCollide(0,1)){TGAME.piece.y++;TGAME.score+=2}tLock()}
+function tHold(){if(!TGAME.active||TGAME.paused||TGAME.over||!TGAME.canHold)return;let current=TGAME.piece.type;if(!TGAME.held){TGAME.held=current;tSpawn()}else{let swap=TGAME.held;TGAME.held=current;TGAME.piece={type:swap,matrix:tClone(T_SHAPES[swap]),x:3,y:0}}TGAME.canHold=false;tDraw()}
+function tEnd(won){if(TGAME.over)return;TGAME.over=true;TGAME.active=false;cancelAnimationFrame(TGAME.raf);let elapsed=Date.now()-TGAME.started;tc("tetris-end-title").textContent=won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"ИГРА ОКОНЧЕНА";tc("tetris-end-copy").textContent=won?"Ты набрал 100 очков и открыл путь к следующему испытанию.":"Башня фигур достигла вершины. Попробуй ещё раз.";tc("tetris-end-time").textContent=tFormat(elapsed)+" · "+TGAME.score+" очков";tc("tetris-next").hidden=!won;tc("tetris-retry").textContent=won?"Повторить раунд":"Попробовать снова";tc("tetris-end").classList.add("open");}
+function tLoop(now){if(!TGAME.active)return;if(!TGAME.paused&&!TGAME.over){if(now-TGAME.lastDrop>Math.max(180,720-Math.floor(TGAME.score/100)*35)){if(!tCollide(0,1))TGAME.piece.y++;else tLock();TGAME.lastDrop=now}tDraw();tc("tetris-timer").textContent=tFormat(Date.now()-TGAME.started)}TGAME.raf=requestAnimationFrame(tLoop)}
+function startTetris(){stopTimer();finished=true;showScreen("tetris-game");Object.assign(TGAME,{active:true,paused:false,over:false,grid:Array.from({length:T_ROWS},()=>Array(T_COLS).fill(0)),bag:[],piece:null,next:tBag(),held:null,canHold:true,score:0,started:Date.now(),lastDrop:0,particles:[]});tc("tetris-pause").classList.remove("open");tc("tetris-end").classList.remove("open");tSpawn();tResize();tUI();cancelAnimationFrame(TGAME.raf);TGAME.raf=requestAnimationFrame(tLoop)}
+function tPause(){if(!TGAME.active||TGAME.over)return;TGAME.paused=!TGAME.paused;tc("tetris-pause").classList.toggle("open",TGAME.paused)}
+function tExit(){TGAME.active=false;TGAME.paused=false;cancelAnimationFrame(TGAME.raf);Object.keys(TGAME.repeat).forEach(k=>clearInterval(TGAME.repeat[k]));showScreen("home")}
+function tAction(code){if(!TGAME.active||TGAME.paused||TGAME.over)return;if(code==="ArrowLeft")tMove(-1,0);else if(code==="ArrowRight")tMove(1,0);else if(code==="ArrowDown")tMove(0,1);else if(code==="ArrowUp")tRotate();else if(code==="Space")tDrop();else if(code==="KeyC")tHold()}
+document.addEventListener("keydown",e=>{if(!document.querySelector("#screen-tetris-game.active"))return;if(["ArrowLeft","ArrowRight","ArrowDown","ArrowUp","Space"].includes(e.code)){e.preventDefault();if(!e.repeat){tAction(e.code);if(e.code!=="ArrowUp"&&e.code!=="Space"){TGAME.repeat[e.code]=setInterval(()=>tAction(e.code),85)}}}if(e.code==="KeyC"){e.preventDefault();tAction(e.code)}if(e.code==="Escape"||e.code==="KeyP"){e.preventDefault();tPause()}});
+document.addEventListener("keyup",e=>{if(TGAME.repeat[e.code]){clearInterval(TGAME.repeat[e.code]);delete TGAME.repeat[e.code]}});
+document.querySelectorAll("[data-tetris-key]").forEach(btn=>{let code=btn.dataset.tetrisKey;const down=e=>{e.preventDefault();tAction(code);if(["ArrowLeft","ArrowRight","ArrowDown"].includes(code))TGAME.repeat[code]=setInterval(()=>tAction(code),100)};const up=e=>{e.preventDefault();if(TGAME.repeat[code])clearInterval(TGAME.repeat[code]);delete TGAME.repeat[code]};btn.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave"].forEach(ev=>btn.addEventListener(ev,up))});
+tc("tetris-resume").addEventListener("click",tPause);tc("tetris-pause-exit").addEventListener("click",tExit);tc("tetris-quit").addEventListener("click",tExit);tc("tetris-home").addEventListener("click",tExit);tc("tetris-retry").addEventListener("click",startTetris);tc("tetris-next").addEventListener("click",()=>{tExit();showToast("Следующее испытание скоро откроется.")});window.addEventListener("resize",tResize);
+
 refreshBest();
 })();
