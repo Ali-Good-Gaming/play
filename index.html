@@ -90,6 +90,31 @@
 <div class="game-actions"><button class="parchment exit-round" id="rebus-quit" type="button"><span class="menu-icon">←</span><span>Выйти из раунда</span></button></div>
 <div class="rebus-overlay" id="rebus-result"><div class="rebus-result-card"><span id="rebus-result-symbol">✦</span><h3 id="rebus-result-title">ИСПЫТАНИЕ ПРОЙДЕНО!</h3><p id="rebus-result-copy"></p><strong id="rebus-result-time">00:00</strong><button class="parchment" id="rebus-next" type="button">Следующее испытание</button><button class="parchment" id="rebus-retry" type="button">Повторить раунд</button><button class="parchment" id="rebus-home" type="button">В главное меню</button></div></div>
 </div></section>
+
+<section class="screen sub-screen world-screen" id="screen-world-game">
+  <div class="world-shell" id="world-shell">
+    <div class="number-topline"><span class="eyebrow">ИСПЫТАНИЕ VI · ГЕОГРАФИЯ</span><span class="round-label">ОДНА ЛОКАЦИЯ</span></div>
+    <div class="world-heading"><h2>Где это?</h2><p>Осмотрись вокруг и определи страну. Можно перемещаться по доступным панорамам.</p></div>
+    <div class="world-hud"><div><small>ОСТАЛОСЬ</small><strong id="world-time">01:00</strong></div><div class="world-hud-note">ИЩИ ПОДСКАЗКИ В ОКРУЖЕНИИ</div></div>
+    <div class="world-viewer-wrap">
+      <iframe id="world-viewer" title="Панорама Mapillary" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="world-viewer-fallback"><span>Панорама не загрузилась?</span><a id="world-open-mapillary" href="https://www.mapillary.com/app/?pKey=1428683401533310" target="_blank" rel="noopener noreferrer">Открыть локацию в Mapillary ↗</a></div>
+    </div>
+    <div class="world-answer">
+      <div class="world-answer-label">В КАКОЙ СТРАНЕ МЫ НАХОДИМСЯ?</div>
+      <div class="world-options" id="world-options"></div>
+      <p class="world-feedback" id="world-feedback" aria-live="polite">Выбери один вариант ответа.</p>
+    </div>
+    <div class="world-overlay" id="world-result"><div class="world-result-card">
+      <span id="world-result-symbol">✦</span><h3 id="world-result-title">Локация определена</h3>
+      <p id="world-result-copy"></p><strong id="world-result-country">Нидерланды</strong>
+      <button class="parchment" id="world-retry" type="button">Попробовать ещё раз</button>
+      <button class="parchment" id="world-home" type="button">На главную</button>
+    </div></div>
+    <div class="game-actions"><button class="parchment exit-round" id="world-quit" type="button"><span class="menu-icon">←</span><span>Выйти из раунда</span></button></div>
+    <p class="world-credit">Панорама: Mapillary · открытые уличные изображения</p>
+  </div>
+</section>
 <section class="screen sub-screen" id="screen-settings"><div class="panel-heading"><p class="eyebrow">ТВОЁ ПУТЕШЕСТВИЕ</p><h2>Настройки</h2><p>Настрой игровой мир под себя.</p></div><div class="settings-list"><div class="level-settings"><h3>Сложность игры</h3><div class="level-list"><button class="level-card selected" data-level="easy"><strong>I</strong><span><b>Путник</b><small>Лёгкая сложность</small></span><i>ВЫБРАНО</i></button><button class="level-card" data-level="normal"><strong>II</strong><span><b>Искатель</b><small>Средняя сложность</small></span><i>СКОРО</i></button><button class="level-card" data-level="hard"><strong>III</strong><span><b>Хранитель</b><small>Высокая сложность</small></span><i>СКОРО</i></button></div></div><label class="setting-row"><span><b>Анимация частиц</b><small>Мерцание магической пыли</small></span><input id="particles-setting" type="checkbox" checked></label><label class="setting-row"><span><b>Движение фона</b><small>Лёгкое движение тумана</small></span><input id="motion-setting" type="checkbox" checked></label></div><button class="parchment back" data-screen="home">← На главную</button></section>
 <section class="screen sub-screen" id="screen-achievements"><div class="panel-heading"><p class="eyebrow">ТВОИ СВЕРШЕНИЯ</p><h2>Достижения</h2><p>Каждый великий путь начинается с первого шага.</p></div><div class="empty-state"><span>♜</span><b>Летопись пока пуста</b><small>Пройди испытания, чтобы здесь появились твои достижения.</small></div><button class="parchment back" data-screen="home">← На главную</button></section>
 <section class="screen sub-screen" id="screen-about"><div class="panel-heading"><p class="eyebrow">ЛЕГЕНДА НАЧИНАЕТСЯ</p><h2>Об авторе</h2></div><div class="about-copy"><p><strong>ALI-GG</strong> — авторский игровой проект, созданный Али.</p><p>Здесь собраны мини-игры на логику, реакцию, внимательность и кругозор. Проект развивается и будет пополняться новыми испытаниями.</p></div><button class="parchment back" data-screen="home">← На главную</button></section></main>

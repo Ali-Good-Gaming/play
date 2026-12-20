@@ -149,6 +149,7 @@ const modal = $("#notice-modal"), modalText = $("#notice-text");
 $$("[data-game]").forEach(button => button.addEventListener("click", () => {
   if (button.dataset.game === "number") { openNumberGame(); return; }
   if (button.dataset.game === "tetris") { startTetris(); return; }
+  if (button.dataset.game === "world") { worldStart(); return; }
   modalText.textContent = "Испытание «" + gameNames[button.dataset.game] + "» появится в следующем обновлении.";
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
@@ -559,10 +560,90 @@ function rebusFinish(){
  REBUSROUND.active=false;REBUSROUND.won=true;if(REBUSROUND.timer){clearInterval(REBUSROUND.timer);REBUSROUND.timer=null}
  const elapsed=rebusTime();mEl("rebus-time").textContent=elapsed;mEl("rebus-progress").textContent="8 / 8";mEl("rebus-progress-fill").style.width="100%";mEl("rebus-result-symbol").textContent="✦";mEl("rebus-result-title").textContent="ИСПЫТАНИЕ ПРОЙДЕНО!";mEl("rebus-result-copy").textContent="Все восемь ребусов разгаданы. Путь к последнему испытанию открыт.";mEl("rebus-result-time").textContent=elapsed;mEl("rebus-result").classList.add("open");
 }
-function rebusNext(){if(!REBUSROUND.won)return;showToast("Шестое испытание — география — ещё готовится.")}
+function rebusNext(){if(!REBUSROUND.won)return;worldStart()}
 function rebusExit(){REBUSROUND.active=false;if(REBUSROUND.timer){clearInterval(REBUSROUND.timer);REBUSROUND.timer=null}if(REBUSROUND.nextTimer){clearTimeout(REBUSROUND.nextTimer);REBUSROUND.nextTimer=null}showScreen("home")}
 
 mEl("rebus-answer-form").addEventListener("submit",rebusCheck);mEl("rebus-hint-button").addEventListener("click",rebusHint);mEl("rebus-next").addEventListener("click",rebusNext);mEl("rebus-retry").addEventListener("click",rebusStart);mEl("rebus-home").addEventListener("click",rebusExit);mEl("rebus-quit").addEventListener("click",rebusExit);
+
+
+/* ROUND VI — WHERE AM I? Mapillary public embed; no API key or token in the client. */
+const WORLD_LOCATIONS = [
+  { imageKey:"1428683401533310", country:"Нидерланды", mapUrl:"https://www.mapillary.com/app/?pKey=1428683401533310" }
+];
+const WORLD_CHOICES = ["Нидерланды","Германия","Бельгия","Дания"];
+const WORLDROUND = {active:false,done:false,timer:null,seconds:60,location:null};
+function worldStop(){
+  WORLDROUND.active=false;
+  if(WORLDROUND.timer){clearInterval(WORLDROUND.timer);WORLDROUND.timer=null}
+}
+function worldShuffle(items){
+  const result=[...items];
+  for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}
+  return result;
+}
+function worldStart(){
+  worldStop();
+  if(REBUSROUND.timer){clearInterval(REBUSROUND.timer);REBUSROUND.timer=null}
+  REBUSROUND.active=false;
+  if(TGAME.gravityTimer){clearInterval(TGAME.gravityTimer);TGAME.gravityTimer=null}
+  if(MINES.timer||MINES.holdTimer)minesStop();
+  if(FLAGROUND.timer){clearInterval(FLAGROUND.timer);FLAGROUND.timer=null}
+  stopTimer();finished=true;
+  WORLDROUND.active=true;WORLDROUND.done=false;WORLDROUND.seconds=60;
+  WORLDROUND.location=WORLD_LOCATIONS[Math.floor(Math.random()*WORLD_LOCATIONS.length)];
+  showScreen("world-game");
+  const loc=WORLDROUND.location;
+  const viewer=mEl("world-viewer");
+  viewer.src="https://www.mapillary.com/embed?image_key="+encodeURIComponent(loc.imageKey)+"&style=photo";
+  mEl("world-open-mapillary").href=loc.mapUrl;
+  mEl("world-result").classList.remove("open");
+  mEl("world-time").textContent="01:00";
+  mEl("world-feedback").textContent="Выбери один вариант ответа.";
+  mEl("world-feedback").className="world-feedback";
+  const choices=worldShuffle(WORLD_CHOICES);
+  const options=mEl("world-options");options.replaceChildren();
+  choices.forEach((country,index)=>{
+    const button=document.createElement("button");
+    button.type="button";button.className="world-option";button.textContent=country;
+    button.addEventListener("click",()=>worldGuess(country,button));
+    options.appendChild(button);
+  });
+  WORLDROUND.timer=setInterval(()=>{
+    if(!WORLDROUND.active||WORLDROUND.done)return;
+    WORLDROUND.seconds--;
+    mEl("world-time").textContent="00:"+String(Math.max(0,WORLDROUND.seconds)).padStart(2,"0");
+    if(WORLDROUND.seconds<=0)worldFinish(false,true);
+  },1000);
+}
+function worldGuess(country,button){
+  if(!WORLDROUND.active||WORLDROUND.done)return;
+  const correct=country===WORLDROUND.location.country;
+  mEl("world-options").querySelectorAll("button").forEach(option=>{
+    option.disabled=true;
+    if(option.textContent===WORLDROUND.location.country)option.classList.add("correct");
+  });
+  if(!correct)button.classList.add("wrong");
+  worldFinish(correct,false);
+}
+function worldFinish(correct,timeout){
+  if(WORLDROUND.done)return;
+  WORLDROUND.done=true;worldStop();
+  mEl("world-result-symbol").textContent=correct?"✦":"⌖";
+  mEl("world-result-title").textContent=correct?"Страна угадана!":"Локация раскрыта";
+  mEl("world-result-copy").textContent=timeout?"Время вышло. В следующий раз присмотрись к дорожным знакам и окружению.":(correct?"Отличная наблюдательность!":"Не угадал. Запомни эту местность — пригодится в следующий раз.");
+  mEl("world-result-country").textContent=WORLDROUND.location.country;
+  mEl("world-feedback").textContent=correct?"Верно! Это "+WORLDROUND.location.country+".":"Правильный ответ: "+WORLDROUND.location.country+".";
+  mEl("world-feedback").className="world-feedback "+(correct?"good":"bad");
+  mEl("world-result").classList.add("open");
+}
+function worldExit(){
+  worldStop();
+  mEl("world-viewer").src="about:blank";
+  showScreen("home");
+}
+mEl("world-retry").addEventListener("click",worldStart);
+mEl("world-home").addEventListener("click",worldExit);
+mEl("world-quit").addEventListener("click",worldExit);
 
 /* TEMPORARY DEVELOPER PANEL: open by clicking the ALI-GG logo five times. */
 (function installDevPanel(){
@@ -585,7 +666,7 @@ mEl("rebus-answer-form").addEventListener("submit",rebusCheck);mEl("rebus-hint-b
   document.head.appendChild(style);
   const panel=document.createElement("div");
   panel.className="dev-panel";
-  panel.innerHTML='<div class="dev-panel-card" role="dialog" aria-modal="true" aria-label="Тестирование игр"><h2>ТЕСТОВЫЙ РЕЖИМ</h2><p>Запуск любой игры напрямую — без предыдущих испытаний.</p><div class="dev-panel-grid"><button data-test-game="number">1 · Угадай число</button><button data-test-game="tetris">2 · Тетрис</button><button data-test-game="mines">3 · Сапёр</button><button data-test-game="flags">4 · Угадай флаг</button><button data-test-game="rebus">5 · Ребус</button><button disabled>6 · География — скоро</button></div><button class="dev-close" type="button">Закрыть</button><small>Временная панель разработчика</small></div>';
+  panel.innerHTML='<div class="dev-panel-card" role="dialog" aria-modal="true" aria-label="Тестирование игр"><h2>ТЕСТОВЫЙ РЕЖИМ</h2><p>Запуск любой игры напрямую — без предыдущих испытаний.</p><div class="dev-panel-grid"><button data-test-game="number">1 · Угадай число</button><button data-test-game="tetris">2 · Тетрис</button><button data-test-game="mines">3 · Сапёр</button><button data-test-game="flags">4 · Угадай флаг</button><button data-test-game="rebus">5 · Ребус</button><button data-test-game="world">6 · География</button></div><button class="dev-close" type="button">Закрыть</button><small>Временная панель разработчика</small></div>';
   document.body.appendChild(panel);
   const open=()=>panel.classList.add("open");
   const close=()=>panel.classList.remove("open");
@@ -607,7 +688,7 @@ mEl("rebus-answer-form").addEventListener("submit",rebusCheck);mEl("rebus-hint-b
       event.preventDefault();
       event.stopPropagation();
       const game=button.dataset.testGame;
-      const target={number:"number-game",tetris:"tetris-game",mines:"mines-game",flags:"flags-game",rebus:"rebus-game"}[game];
+      const target={number:"number-game",tetris:"tetris-game",mines:"mines-game",flags:"flags-game",rebus:"rebus-game",world:"world-game"}[game];
       if(!target)return;
       testStatus.style.display="none";
       close();
@@ -633,6 +714,7 @@ mEl("rebus-answer-form").addEventListener("submit",rebusCheck);mEl("rebus-hint-b
           else if(game==="mines")minesStart();
           else if(game==="flags")flagStart();
           else if(game==="rebus")rebusStart();
+          else if(game==="world")worldStart();
         }catch(error){
           console.error("ALI-GG test initialization:",game,error);
           showScreen(target);
