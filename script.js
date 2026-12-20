@@ -615,9 +615,7 @@ mEl("rebus-answer-form").addEventListener("submit",rebusCheck);mEl("rebus-hint-b
         if(TGAME.raf)cancelAnimationFrame(TGAME.raf);
         Object.keys(TINPUT.timers).forEach(key=>TINPUT.clear(key));
         if(MINES.timer||MINES.holdTimer)minesStop();
-        if(FLAGROUND.nextTimer){clearTimeout(FLAGROUND.nextTimer);FLAGROUND.nextTimer=null}
-        if(REBUSROUND.timer){clearInterval(REBUSROUND.timer);REBUSROUND.timer=null}
-        if(REBUSROUND.nextTimer){clearTimeout(REBUSROUND.nextTimer);REBUSROUND.nextTimer=null}
+        // The selected game's own start function resets its private timers.
         showScreen(target);
       }catch(error){
         console.error("ALI-GG test navigation:",error);
