@@ -479,7 +479,6 @@ function minesFinish(won){
 }
 function minesNext(){
   if(MINES.resultTimer){clearTimeout(MINES.resultTimer);MINES.resultTimer=null;}
-  if(!MINES.won)return;
   MINES.active=false;
   mEl("mines-result").classList.remove("open");
   flagStart();
