@@ -47,180 +47,6 @@ function startRound() {
   input.disabled = false;
   checkButton.disabled = false;
   
-/* ROUND IV: FLAG MASTER — country database and quiz adapted from game-flag */
-const FLAG_DATABASE=[
-            ["af", "🇦🇫", "Афганистан", "Afghanistan", "Asia"], ["al", "🇦🇱", "Албания", "Albania", "Europe"],
-            ["dz", "🇩🇿", "Алжир", "Algeria", "Africa"], ["ad", "🇦🇩", "Андорра", "Andorra", "Europe"],
-            ["ao", "🇦🇴", "Ангола", "Angola", "Africa"], ["ag", "🇦🇬", "Антигуа", "Antigua", "America"],
-            ["ar", "🇦🇷", "Аргентина", "Argentina", "America"], ["am", "🇦🇲", "Армения", "Armenia", "Asia"],
-            ["au", "🇦🇺", "Австралия", "Australia", "Oceania"], ["at", "🇦🇹", "Австрия", "Austria", "Europe"],
-            ["az", "🇦🇿", "Азербайджан", "Azerbaijan", "Asia"], ["bs", "🇧🇸", "Багамы", "Bahamas", "America"],
-            ["bh", "🇧🇭", "Бахрейн", "Bahrain", "Asia"], ["bd", "🇧🇩", "Бангладеш", "Bangladesh", "Asia"],
-            ["bb", "🇧🇧", "Барбадос", "Barbados", "America"], ["by", "🇧🇾", "Беларусь", "Belarus", "Europe"],
-            ["be", "🇧🇪", "Бельгия", "Belgium", "Europe"], ["bz", "🇧🇿", "Белиз", "Belize", "America"],
-            ["bj", "🇧🇯", "Бенин", "Benin", "Africa"], ["bt", "🇧🇹", "Бутан", "Bhutan", "Asia"],
-            ["bo", "🇧🇴", "Боливия", "Bolivia", "America"], ["ba", "🇧🇦", "Босния", "Bosnia", "Europe"],
-            ["bw", "🇧🇼", "Ботсвана", "Botswana", "Africa"], ["br", "🇧🇷", "Бразилия", "Brazil", "America"],
-            ["bn", "🇧🇳", "Бруней", "Brunei", "Asia"], ["bg", "🇧🇬", "Болгария", "Bulgaria", "Europe"],
-            ["bf", "🇧🇫", "Буркина-Фасо", "Burkina Faso", "Africa"], ["bi", "🇧🇮", "Бурунди", "Burundi", "Africa"],
-            ["kh", "🇰🇭", "Камбоджа", "Cambodia", "Asia"], ["cm", "🇨🇲", "Камерун", "Cameroon", "Africa"],
-            ["ca", "🇨🇦", "Канада", "Canada", "America"], ["cv", "🇨🇻", "Кабо-Верде", "Cape Verde", "Africa"],
-            ["cf", "🇨🇫", "ЦАР", "CAR", "Africa"], ["td", "🇹🇩", "Чад", "Chad", "Africa"],
-            ["cl", "🇨🇱", "Чили", "Chile", "America"], ["cn", "🇨🇳", "Китай", "China", "Asia"],
-            ["co", "🇨🇴", "Колумбия", "Colombia", "America"], ["km", "🇰🇲", "Коморы", "Comoros", "Africa"],
-            ["cg", "🇨🇬", "Конго", "Congo", "Africa"], ["cr", "🇨🇷", "Коста-Рика", "Costa Rica", "America"],
-            ["hr", "🇭🇷", "Хорватия", "Croatia", "Europe"], ["cu", "🇨🇺", "Куба", "Cuba", "America"],
-            ["cy", "🇨🇾", "Кипр", "Cyprus", "Europe"], ["cz", "🇨🇿", "Чехия", "Czechia", "Europe"],
-            ["dk", "🇩🇰", "Дания", "Denmark", "Europe"], ["dj", "🇩🇯", "Джибути", "Djibouti", "Africa"],
-            ["dm", "🇩🇲", "Доминика", "Dominica", "America"], ["do", "🇩🇴", "Доминикана", "Dominican Rep.", "America"],
-            ["ec", "🇪🇨", "Эквадор", "Ecuador", "America"], ["eg", "🇪🇬", "Египет", "Egypt", "Africa"],
-            ["sv", "🇸🇻", "Сальвадор", "El Salvador", "America"], ["gq", "🇬🇶", "Экв. Гвинея", "Eq. Guinea", "Africa"],
-            ["er", "🇪🇷", "Эритрея", "Eritrea", "Africa"], ["ee", "🇪🇪", "Эстония", "Estonia", "Europe"],
-            ["et", "🇪🇹", "Эфиопия", "Ethiopia", "Africa"], ["fj", "🇫🇯", "Фиджи", "Fiji", "Oceania"],
-            ["fi", "🇫🇮", "Финляндия", "Finland", "Europe"], ["fr", "🇫🇷", "Франция", "France", "Europe"],
-            ["ga", "🇬🇦", "Габон", "Gabon", "Africa"], ["gm", "🇬🇲", "Гамбия", "Gambia", "Africa"],
-            ["ge", "🇬🇪", "Грузия", "Georgia", "Asia"], ["de", "🇩🇪", "Германия", "Germany", "Europe"],
-            ["gh", "🇬🇭", "Гана", "Ghana", "Africa"], ["gr", "🇬🇷", "Греция", "Greece", "Europe"],
-            ["gd", "🇬🇩", "Гренада", "Grenada", "America"], ["gt", "🇬🇹", "Гватемала", "Guatemala", "America"],
-            ["gn", "🇬🇳", "Гвинея", "Guinea", "Africa"], ["gw", "🇬🇼", "Гвинея-Бисау", "Guinea-Bissau", "Africa"],
-            ["gy", "🇬🇾", "Гайана", "Guyana", "America"], ["ht", "🇭🇹", "Гаити", "Haiti", "America"],
-            ["hn", "🇭🇳", "Гондурас", "Honduras", "America"], ["hu", "🇭🇺", "Венгрия", "Hungary", "Europe"],
-            ["is", "🇮🇸", "Исландия", "Iceland", "Europe"], ["in", "🇮🇳", "Индия", "India", "Asia"],
-            ["id", "🇮🇩", "Индонезия", "Indonesia", "Asia"], ["ir", "🇮🇷", "Иран", "Iran", "Asia"],
-            ["iq", "🇮🇶", "Ирак", "Iraq", "Asia"], ["ie", "🇮🇪", "Ирландия", "Ireland", "Europe"],
-            ["it", "🇮🇹", "Италия", "Italy", "Europe"], ["jm", "🇯🇲", "Ямайка", "Jamaica", "America"],
-            ["jp", "🇯🇵", "Япония", "Japan", "Asia"], ["jo", "🇯🇴", "Иордания", "Jordan", "Asia"],
-            ["kz", "🇰🇿", "Казахстан", "Kazakhstan", "Asia"], ["ke", "🇰🇪", "Кения", "Kenya", "Africa"],
-            ["ki", "🇰🇮", "Кирибати", "Kiribati", "Oceania"], ["kp", "🇰🇵", "Сев. Корея", "North Korea", "Asia"],
-            ["kr", "🇰🇷", "Юж. Корея", "South Korea", "Asia"], ["kw", "🇰🇼", "Кувейт", "Kuwait", "Asia"],
-            ["kg", "🇰🇬", "Кыргызстан", "Kyrgyzstan", "Asia"], ["la", "🇱🇦", "Лаос", "Laos", "Asia"],
-            ["lv", "🇱🇻", "Латвия", "Latvia", "Europe"], ["lb", "🇱🇧", "Ливан", "Lebanon", "Asia"],
-            ["ls", "🇱🇸", "Лесото", "Lesotho", "Africa"], ["lr", "🇱🇷", "Либерия", "Liberia", "Africa"],
-            ["ly", "🇱🇾", "Ливия", "Libya", "Africa"], ["li", "🇱🇮", "Лихтенштейн", "Liechtenstein", "Europe"],
-            ["lt", "🇱🇹", "Литва", "Lithuania", "Europe"], ["lu", "🇱🇺", "Люксембург", "Luxembourg", "Europe"],
-            ["mg", "🇲🇬", "Мадагаскар", "Madagascar", "Africa"], ["mw", "🇲🇼", "Малави", "Malawi", "Africa"],
-            ["my", "🇲🇾", "Малайзия", "Malaysia", "Asia"], ["mv", "🇲🇻", "Мальдивы", "Maldives", "Asia"],
-            ["ml", "🇲🇱", "Мали", "Mali", "Africa"], ["mt", "🇲🇹", "Мальта", "Malta", "Europe"],
-            ["mh", "🇲🇭", "Маршалловы о-ва", "Marshall Is.", "Oceania"], ["mr", "🇲🇷", "Мавритания", "Mauritania", "Africa"],
-            ["mu", "🇲🇺", "Маврикий", "Mauritius", "Africa"], ["mx", "🇲🇽", "Мексика", "Mexico", "America"],
-            ["fm", "🇫🇲", "Микронезия", "Micronesia", "Oceania"], ["md", "🇲🇩", "Молдова", "Moldova", "Europe"],
-            ["mc", "🇲🇨", "Монако", "Monaco", "Europe"], ["mn", "🇲🇳", "Монголия", "Mongolia", "Asia"],
-            ["me", "🇲🇪", "Черногория", "Montenegro", "Europe"], ["ma", "🇲🇦", "Марокко", "Morocco", "Africa"],
-            ["mz", "🇲🇿", "Мозамбик", "Mozambique", "Africa"], ["mm", "🇲🇲", "Мьянма", "Myanmar", "Asia"],
-            ["na", "🇳🇦", "Намибия", "Namibia", "Africa"], ["nr", "🇳🇷", "Науру", "Nauru", "Oceania"],
-            ["np", "🇳🇵", "Непал", "Nepal", "Asia"], ["nl", "🇳🇱", "Нидерланды", "Netherlands", "Europe"],
-            ["nz", "🇳🇿", "Новая Зеландия", "New Zealand", "Oceania"], ["ni", "🇳🇮", "Никарагуа", "Nicaragua", "America"],
-            ["ne", "🇳🇪", "Нигер", "Niger", "Africa"], ["ng", "🇳🇬", "Нигерия", "Nigeria", "Africa"],
-            ["mk", "🇲🇰", "Сев. Македония", "North Macedonia", "Europe"], ["no", "🇳🇴", "Норвегия", "Norway", "Europe"],
-            ["om", "🇴🇲", "Оман", "Oman", "Asia"], ["pk", "🇵🇰", "Пакистан", "Pakistan", "Asia"],
-            ["pw", "🇵🇼", "Палау", "Palau", "Oceania"], ["pa", "🇵🇦", "Панама", "Panama", "America"],
-            ["pg", "🇵🇬", "Папуа-Н.Гвинея", "Papua New Guinea", "Oceania"], ["py", "🇵🇾", "Парагвай", "Paraguay", "America"],
-            ["pe", "🇵🇪", "Перу", "Peru", "America"], ["ph", "🇵🇭", "Филиппины", "Philippines", "Asia"],
-            ["pl", "🇵🇱", "Польша", "Poland", "Europe"], ["pt", "🇵🇹", "Португалия", "Portugal", "Europe"],
-            ["qa", "🇶🇦", "Катар", "Qatar", "Asia"], ["ro", "🇷🇴", "Румыния", "Romania", "Europe"],
-            ["ru", "🇷🇺", "Россия", "Russia", "Europe"], ["rw", "🇷🇼", "Руанда", "Rwanda", "Africa"],
-            ["kn", "🇰🇳", "Сент-Китс", "Saint Kitts", "America"], ["lc", "🇱🇨", "Сент-Люсия", "Saint Lucia", "America"],
-            ["vc", "🇻🇨", "Сент-Винсент", "Saint Vincent", "America"], ["ws", "🇼🇸", "Самоа", "Samoa", "Oceania"],
-            ["sm", "🇸🇲", "Сан-Марино", "San Marino", "Europe"], ["st", "🇸🇹", "Сан-Томе", "Sao Tome", "Africa"],
-            ["sa", "🇸🇦", "Саудовская Аравия", "Saudi Arabia", "Asia"], ["sn", "🇸🇳", "Сенегал", "Senegal", "Africa"],
-            ["rs", "🇷🇸", "Сербия", "Serbia", "Europe"], ["sc", "🇸🇨", "Сейшелы", "Seychelles", "Africa"],
-            ["sl", "🇸🇱", "Сьерра-Леоне", "Sierra Leone", "Africa"], ["sg", "🇸🇬", "Сингапур", "Singapore", "Asia"],
-            ["sk", "🇸🇰", "Словакия", "Slovakia", "Europe"], ["si", "🇸🇮", "Словения", "Slovenia", "Europe"],
-            ["sb", "🇸🇧", "Соломоновы о-ва", "Solomon Is.", "Oceania"], ["so", "🇸🇴", "Сомали", "Somalia", "Africa"],
-            ["za", "🇿🇦", "ЮАР", "South Africa", "Africa"], ["es", "🇪🇸", "Испания", "Spain", "Europe"],
-            ["lk", "🇱🇰", "Шри-Ланка", "Sri Lanka", "Asia"], ["sd", "🇸🇩", "Судан", "Sudan", "Africa"],
-            ["sr", "🇸🇷", "Суринам", "Suriname", "America"], ["se", "🇸🇪", "Швеция", "Sweden", "Europe"],
-            ["ch", "🇨🇭", "Швейцария", "Switzerland", "Europe"], ["sy", "🇸🇾", "Сирия", "Syria", "Asia"],
-            ["tw", "🇹🇼", "Тайвань", "Taiwan", "Asia"], ["tj", "🇹🇯", "Таджикистан", "Tajikistan", "Asia"],
-            ["tz", "🇹🇿", "Танзания", "Tanzania", "Africa"], ["th", "🇹🇭", "Таиланд", "Thailand", "Asia"],
-            ["tl", "🇹🇱", "Тимор-Лешти", "Timor-Leste", "Asia"], ["tg", "🇹🇬", "Того", "Togo", "Africa"],
-            ["to", "🇹🇴", "Тонга", "Tonga", "Oceania"], ["tt", "🇹🇹", "Тринидад", "Trinidad", "America"],
-            ["tn", "🇹🇳", "Тунис", "Tunisia", "Africa"], ["tr", "🇹🇷", "Турция", "Turkey", "Asia"],
-            ["tm", "🇹🇲", "Туркменистан", "Turkmenistan", "Asia"], ["tv", "🇹🇻", "Тувалу", "Tuvalu", "Oceania"],
-            ["ug", "🇺🇬", "Уганда", "Uganda", "Africa"], ["ua", "🇺🇦", "Украина", "Ukraine", "Europe"],
-            ["ae", "🇦🇪", "ОАЭ", "UAE", "Asia"], ["gb", "🇬🇧", "Великобритания", "UK", "Europe"],
-            ["us", "🇺🇸", "США", "USA", "America"], ["uy", "🇺🇾", "Уругвай", "Uruguay", "America"],
-            ["uz", "🇺🇿", "Узбекистан", "Uzbekistan", "Asia"], ["vu", "🇻🇺", "Вануату", "Vanuatu", "Oceania"],
-            ["va", "🇻🇦", "Ватикан", "Vatican", "Europe"], ["ve", "🇻🇪", "Венесуэла", "Venezuela", "America"],
-            ["vn", "🇻🇳", "Вьетнам", "Vietnam", "Asia"], ["ye", "🇾🇪", "Йемен", "Yemen", "Asia"],
-            ["zm", "🇿🇲", "Замбия", "Zambia", "Africa"], ["zw", "🇿🇼", "Зимбабве", "Zimbabwe", "Africa"]
-        ];
-const FLAGROUND={active:false,queue:[],total:10,index:0,score:0,locked:false,startedAt:0,won:false,nextTimer:null};
-function flagShuffle(items){const arr=items.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
-function flagElapsed(){const ms=Math.max(0,Date.now()-FLAGROUND.startedAt);return String(Math.floor(ms/60000)).padStart(2,"0")+":"+String(Math.floor(ms/1000)%60).padStart(2,"0")}
-function flagStart(){
-  if(FLAGROUND.nextTimer){clearTimeout(FLAGROUND.nextTimer);FLAGROUND.nextTimer=null}
-  stopTimer();finished=true;TGAME.active=false;MINES.active=false;minesStop();FLAGROUND.active=true;FLAGROUND.index=0;FLAGROUND.score=0;FLAGROUND.locked=false;FLAGROUND.won=false;FLAGROUND.startedAt=Date.now();FLAGROUND.queue=flagShuffle(FLAG_DATABASE).slice(0,FLAGROUND.total);
-  showScreen("flags-game");mEl("flags-result").classList.remove("open");flagRender();
-}
-function flagRender(){
-  if(!FLAGROUND.active)return;
-  if(FLAGROUND.index>=FLAGROUND.total){flagFinish();return}
-  FLAGROUND.locked=false;
-  const current=FLAGROUND.queue[FLAGROUND.index];
-  mEl("flags-score").textContent=FLAGROUND.score+" / "+FLAGROUND.total;
-  mEl("flags-progress-text").textContent=(FLAGROUND.index+1)+" / "+FLAGROUND.total;
-  mEl("flags-progress-fill").style.width=(FLAGROUND.index/FLAGROUND.total*100)+"%";
-  mEl("flags-time").textContent=flagElapsed();
-  const flag=mEl("flags-emoji");flag.textContent=current[1];flag.classList.remove("pop");void flag.offsetWidth;flag.classList.add("pop");
-  const container=mEl("flags-options");
-  container.className="flags-options";
-  container.replaceChildren();
-  container.style.display="grid";
-  container.style.visibility="visible";
-  container.style.opacity="1";
-  const decoys=FLAG_DATABASE.filter(item=>item[0]!==current[0]);
-  const options=flagShuffle([current,...flagShuffle(decoys).slice(0,3)]);
-  options.forEach((option,index)=>{
-    const button=document.createElement("button");
-    button.type="button";
-    button.className="flags-option";
-    button.textContent=option[2];
-    button.setAttribute("aria-label","Ответ: "+option[2]);
-    button.style.setProperty("--option-index",String(index));
-    button.addEventListener("click",()=>flagAnswer(option,button,current));
-    container.appendChild(button);
-  });
-  const feedback=mEl("flags-feedback");
-  feedback.className="flags-feedback";
-  feedback.textContent="Выбери правильный ответ";
-}
-function flagAnswer(selected,button,correct){
-  if(!FLAGROUND.active||FLAGROUND.locked)return;FLAGROUND.locked=true;
-  const buttons=[...mEl("flags-options").querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
-  const good=selected===correct;
-  if(good){
-    FLAGROUND.score++;
-    button.classList.add("correct","answer-pop");
-    mEl("flags-feedback").textContent="Верно! Это "+correct[2]+".";
-    mEl("flags-feedback").className="flags-feedback good";
-  }else{
-    button.classList.add("wrong","answer-shake");
-    const correctButton=buttons.find(b=>b.textContent===correct[2]);
-    if(correctButton)correctButton.classList.add("correct","answer-pop");
-    mEl("flags-feedback").textContent="Неверно. Правильный ответ: "+correct[2]+".";
-    mEl("flags-feedback").className="flags-feedback bad";
-  }
-  mEl("flags-score").textContent=FLAGROUND.score+" / "+FLAGROUND.total;
-  FLAGROUND.nextTimer=setTimeout(()=>{FLAGROUND.index++;flagRender()},850);
-}
-function flagFinish(){
-  FLAGROUND.active=false;FLAGROUND.won=FLAGROUND.score>=7;
-  mEl("flags-progress-fill").style.width="100%";mEl("flags-progress-text").textContent=FLAGROUND.total+" / "+FLAGROUND.total;mEl("flags-time").textContent=flagElapsed();
-  mEl("flags-result-symbol").textContent=FLAGROUND.won?"✦":"⚑";
-  mEl("flags-result-title").textContent=FLAGROUND.won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"РАУНД НЕ ПРОЙДЕН";
-  mEl("flags-result-copy").textContent=FLAGROUND.won?"Ты правильно определил не менее семи стран из десяти. Путь открыт.":"Нужно набрать минимум 7 правильных ответов из 10. Попробуй ещё раз.";
-  mEl("flags-result-score").textContent=FLAGROUND.score+" / "+FLAGROUND.total;
-  mEl("flags-result-time").textContent=flagElapsed();
-  mEl("flags-next").hidden=!FLAGROUND.won;
-  mEl("flags-result").classList.add("open");
-}
-function flagNext(){if(!FLAGROUND.won)return;rebusStart();}
-function flagExit(){if(FLAGROUND.nextTimer){clearTimeout(FLAGROUND.nextTimer);FLAGROUND.nextTimer=null}FLAGROUND.active=false;showScreen("home")}
-mEl("flags-next").addEventListener("click",flagNext);
-mEl("flags-retry").addEventListener("click",flagStart);
-mEl("flags-home").addEventListener("click",flagExit);
-mEl("flags-quit").addEventListener("click",flagExit);
 
 refreshBest();
   updateTimer();
@@ -513,6 +339,183 @@ function minesNext(){
 }
 mEl("mines-reset").addEventListener("click",minesStart);mEl("mines-retry").addEventListener("click",minesStart);
 mEl("mines-next").onclick=()=>minesNext();mEl("mines-home").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});mEl("mines-quit").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});
+
+/* ROUND IV: FLAG MASTER — country database and quiz adapted from game-flag */
+const FLAG_DATABASE=[
+            ["af", "🇦🇫", "Афганистан", "Afghanistan", "Asia"], ["al", "🇦🇱", "Албания", "Albania", "Europe"],
+            ["dz", "🇩🇿", "Алжир", "Algeria", "Africa"], ["ad", "🇦🇩", "Андорра", "Andorra", "Europe"],
+            ["ao", "🇦🇴", "Ангола", "Angola", "Africa"], ["ag", "🇦🇬", "Антигуа", "Antigua", "America"],
+            ["ar", "🇦🇷", "Аргентина", "Argentina", "America"], ["am", "🇦🇲", "Армения", "Armenia", "Asia"],
+            ["au", "🇦🇺", "Австралия", "Australia", "Oceania"], ["at", "🇦🇹", "Австрия", "Austria", "Europe"],
+            ["az", "🇦🇿", "Азербайджан", "Azerbaijan", "Asia"], ["bs", "🇧🇸", "Багамы", "Bahamas", "America"],
+            ["bh", "🇧🇭", "Бахрейн", "Bahrain", "Asia"], ["bd", "🇧🇩", "Бангладеш", "Bangladesh", "Asia"],
+            ["bb", "🇧🇧", "Барбадос", "Barbados", "America"], ["by", "🇧🇾", "Беларусь", "Belarus", "Europe"],
+            ["be", "🇧🇪", "Бельгия", "Belgium", "Europe"], ["bz", "🇧🇿", "Белиз", "Belize", "America"],
+            ["bj", "🇧🇯", "Бенин", "Benin", "Africa"], ["bt", "🇧🇹", "Бутан", "Bhutan", "Asia"],
+            ["bo", "🇧🇴", "Боливия", "Bolivia", "America"], ["ba", "🇧🇦", "Босния", "Bosnia", "Europe"],
+            ["bw", "🇧🇼", "Ботсвана", "Botswana", "Africa"], ["br", "🇧🇷", "Бразилия", "Brazil", "America"],
+            ["bn", "🇧🇳", "Бруней", "Brunei", "Asia"], ["bg", "🇧🇬", "Болгария", "Bulgaria", "Europe"],
+            ["bf", "🇧🇫", "Буркина-Фасо", "Burkina Faso", "Africa"], ["bi", "🇧🇮", "Бурунди", "Burundi", "Africa"],
+            ["kh", "🇰🇭", "Камбоджа", "Cambodia", "Asia"], ["cm", "🇨🇲", "Камерун", "Cameroon", "Africa"],
+            ["ca", "🇨🇦", "Канада", "Canada", "America"], ["cv", "🇨🇻", "Кабо-Верде", "Cape Verde", "Africa"],
+            ["cf", "🇨🇫", "ЦАР", "CAR", "Africa"], ["td", "🇹🇩", "Чад", "Chad", "Africa"],
+            ["cl", "🇨🇱", "Чили", "Chile", "America"], ["cn", "🇨🇳", "Китай", "China", "Asia"],
+            ["co", "🇨🇴", "Колумбия", "Colombia", "America"], ["km", "🇰🇲", "Коморы", "Comoros", "Africa"],
+            ["cg", "🇨🇬", "Конго", "Congo", "Africa"], ["cr", "🇨🇷", "Коста-Рика", "Costa Rica", "America"],
+            ["hr", "🇭🇷", "Хорватия", "Croatia", "Europe"], ["cu", "🇨🇺", "Куба", "Cuba", "America"],
+            ["cy", "🇨🇾", "Кипр", "Cyprus", "Europe"], ["cz", "🇨🇿", "Чехия", "Czechia", "Europe"],
+            ["dk", "🇩🇰", "Дания", "Denmark", "Europe"], ["dj", "🇩🇯", "Джибути", "Djibouti", "Africa"],
+            ["dm", "🇩🇲", "Доминика", "Dominica", "America"], ["do", "🇩🇴", "Доминикана", "Dominican Rep.", "America"],
+            ["ec", "🇪🇨", "Эквадор", "Ecuador", "America"], ["eg", "🇪🇬", "Египет", "Egypt", "Africa"],
+            ["sv", "🇸🇻", "Сальвадор", "El Salvador", "America"], ["gq", "🇬🇶", "Экв. Гвинея", "Eq. Guinea", "Africa"],
+            ["er", "🇪🇷", "Эритрея", "Eritrea", "Africa"], ["ee", "🇪🇪", "Эстония", "Estonia", "Europe"],
+            ["et", "🇪🇹", "Эфиопия", "Ethiopia", "Africa"], ["fj", "🇫🇯", "Фиджи", "Fiji", "Oceania"],
+            ["fi", "🇫🇮", "Финляндия", "Finland", "Europe"], ["fr", "🇫🇷", "Франция", "France", "Europe"],
+            ["ga", "🇬🇦", "Габон", "Gabon", "Africa"], ["gm", "🇬🇲", "Гамбия", "Gambia", "Africa"],
+            ["ge", "🇬🇪", "Грузия", "Georgia", "Asia"], ["de", "🇩🇪", "Германия", "Germany", "Europe"],
+            ["gh", "🇬🇭", "Гана", "Ghana", "Africa"], ["gr", "🇬🇷", "Греция", "Greece", "Europe"],
+            ["gd", "🇬🇩", "Гренада", "Grenada", "America"], ["gt", "🇬🇹", "Гватемала", "Guatemala", "America"],
+            ["gn", "🇬🇳", "Гвинея", "Guinea", "Africa"], ["gw", "🇬🇼", "Гвинея-Бисау", "Guinea-Bissau", "Africa"],
+            ["gy", "🇬🇾", "Гайана", "Guyana", "America"], ["ht", "🇭🇹", "Гаити", "Haiti", "America"],
+            ["hn", "🇭🇳", "Гондурас", "Honduras", "America"], ["hu", "🇭🇺", "Венгрия", "Hungary", "Europe"],
+            ["is", "🇮🇸", "Исландия", "Iceland", "Europe"], ["in", "🇮🇳", "Индия", "India", "Asia"],
+            ["id", "🇮🇩", "Индонезия", "Indonesia", "Asia"], ["ir", "🇮🇷", "Иран", "Iran", "Asia"],
+            ["iq", "🇮🇶", "Ирак", "Iraq", "Asia"], ["ie", "🇮🇪", "Ирландия", "Ireland", "Europe"],
+            ["it", "🇮🇹", "Италия", "Italy", "Europe"], ["jm", "🇯🇲", "Ямайка", "Jamaica", "America"],
+            ["jp", "🇯🇵", "Япония", "Japan", "Asia"], ["jo", "🇯🇴", "Иордания", "Jordan", "Asia"],
+            ["kz", "🇰🇿", "Казахстан", "Kazakhstan", "Asia"], ["ke", "🇰🇪", "Кения", "Kenya", "Africa"],
+            ["ki", "🇰🇮", "Кирибати", "Kiribati", "Oceania"], ["kp", "🇰🇵", "Сев. Корея", "North Korea", "Asia"],
+            ["kr", "🇰🇷", "Юж. Корея", "South Korea", "Asia"], ["kw", "🇰🇼", "Кувейт", "Kuwait", "Asia"],
+            ["kg", "🇰🇬", "Кыргызстан", "Kyrgyzstan", "Asia"], ["la", "🇱🇦", "Лаос", "Laos", "Asia"],
+            ["lv", "🇱🇻", "Латвия", "Latvia", "Europe"], ["lb", "🇱🇧", "Ливан", "Lebanon", "Asia"],
+            ["ls", "🇱🇸", "Лесото", "Lesotho", "Africa"], ["lr", "🇱🇷", "Либерия", "Liberia", "Africa"],
+            ["ly", "🇱🇾", "Ливия", "Libya", "Africa"], ["li", "🇱🇮", "Лихтенштейн", "Liechtenstein", "Europe"],
+            ["lt", "🇱🇹", "Литва", "Lithuania", "Europe"], ["lu", "🇱🇺", "Люксембург", "Luxembourg", "Europe"],
+            ["mg", "🇲🇬", "Мадагаскар", "Madagascar", "Africa"], ["mw", "🇲🇼", "Малави", "Malawi", "Africa"],
+            ["my", "🇲🇾", "Малайзия", "Malaysia", "Asia"], ["mv", "🇲🇻", "Мальдивы", "Maldives", "Asia"],
+            ["ml", "🇲🇱", "Мали", "Mali", "Africa"], ["mt", "🇲🇹", "Мальта", "Malta", "Europe"],
+            ["mh", "🇲🇭", "Маршалловы о-ва", "Marshall Is.", "Oceania"], ["mr", "🇲🇷", "Мавритания", "Mauritania", "Africa"],
+            ["mu", "🇲🇺", "Маврикий", "Mauritius", "Africa"], ["mx", "🇲🇽", "Мексика", "Mexico", "America"],
+            ["fm", "🇫🇲", "Микронезия", "Micronesia", "Oceania"], ["md", "🇲🇩", "Молдова", "Moldova", "Europe"],
+            ["mc", "🇲🇨", "Монако", "Monaco", "Europe"], ["mn", "🇲🇳", "Монголия", "Mongolia", "Asia"],
+            ["me", "🇲🇪", "Черногория", "Montenegro", "Europe"], ["ma", "🇲🇦", "Марокко", "Morocco", "Africa"],
+            ["mz", "🇲🇿", "Мозамбик", "Mozambique", "Africa"], ["mm", "🇲🇲", "Мьянма", "Myanmar", "Asia"],
+            ["na", "🇳🇦", "Намибия", "Namibia", "Africa"], ["nr", "🇳🇷", "Науру", "Nauru", "Oceania"],
+            ["np", "🇳🇵", "Непал", "Nepal", "Asia"], ["nl", "🇳🇱", "Нидерланды", "Netherlands", "Europe"],
+            ["nz", "🇳🇿", "Новая Зеландия", "New Zealand", "Oceania"], ["ni", "🇳🇮", "Никарагуа", "Nicaragua", "America"],
+            ["ne", "🇳🇪", "Нигер", "Niger", "Africa"], ["ng", "🇳🇬", "Нигерия", "Nigeria", "Africa"],
+            ["mk", "🇲🇰", "Сев. Македония", "North Macedonia", "Europe"], ["no", "🇳🇴", "Норвегия", "Norway", "Europe"],
+            ["om", "🇴🇲", "Оман", "Oman", "Asia"], ["pk", "🇵🇰", "Пакистан", "Pakistan", "Asia"],
+            ["pw", "🇵🇼", "Палау", "Palau", "Oceania"], ["pa", "🇵🇦", "Панама", "Panama", "America"],
+            ["pg", "🇵🇬", "Папуа-Н.Гвинея", "Papua New Guinea", "Oceania"], ["py", "🇵🇾", "Парагвай", "Paraguay", "America"],
+            ["pe", "🇵🇪", "Перу", "Peru", "America"], ["ph", "🇵🇭", "Филиппины", "Philippines", "Asia"],
+            ["pl", "🇵🇱", "Польша", "Poland", "Europe"], ["pt", "🇵🇹", "Португалия", "Portugal", "Europe"],
+            ["qa", "🇶🇦", "Катар", "Qatar", "Asia"], ["ro", "🇷🇴", "Румыния", "Romania", "Europe"],
+            ["ru", "🇷🇺", "Россия", "Russia", "Europe"], ["rw", "🇷🇼", "Руанда", "Rwanda", "Africa"],
+            ["kn", "🇰🇳", "Сент-Китс", "Saint Kitts", "America"], ["lc", "🇱🇨", "Сент-Люсия", "Saint Lucia", "America"],
+            ["vc", "🇻🇨", "Сент-Винсент", "Saint Vincent", "America"], ["ws", "🇼🇸", "Самоа", "Samoa", "Oceania"],
+            ["sm", "🇸🇲", "Сан-Марино", "San Marino", "Europe"], ["st", "🇸🇹", "Сан-Томе", "Sao Tome", "Africa"],
+            ["sa", "🇸🇦", "Саудовская Аравия", "Saudi Arabia", "Asia"], ["sn", "🇸🇳", "Сенегал", "Senegal", "Africa"],
+            ["rs", "🇷🇸", "Сербия", "Serbia", "Europe"], ["sc", "🇸🇨", "Сейшелы", "Seychelles", "Africa"],
+            ["sl", "🇸🇱", "Сьерра-Леоне", "Sierra Leone", "Africa"], ["sg", "🇸🇬", "Сингапур", "Singapore", "Asia"],
+            ["sk", "🇸🇰", "Словакия", "Slovakia", "Europe"], ["si", "🇸🇮", "Словения", "Slovenia", "Europe"],
+            ["sb", "🇸🇧", "Соломоновы о-ва", "Solomon Is.", "Oceania"], ["so", "🇸🇴", "Сомали", "Somalia", "Africa"],
+            ["za", "🇿🇦", "ЮАР", "South Africa", "Africa"], ["es", "🇪🇸", "Испания", "Spain", "Europe"],
+            ["lk", "🇱🇰", "Шри-Ланка", "Sri Lanka", "Asia"], ["sd", "🇸🇩", "Судан", "Sudan", "Africa"],
+            ["sr", "🇸🇷", "Суринам", "Suriname", "America"], ["se", "🇸🇪", "Швеция", "Sweden", "Europe"],
+            ["ch", "🇨🇭", "Швейцария", "Switzerland", "Europe"], ["sy", "🇸🇾", "Сирия", "Syria", "Asia"],
+            ["tw", "🇹🇼", "Тайвань", "Taiwan", "Asia"], ["tj", "🇹🇯", "Таджикистан", "Tajikistan", "Asia"],
+            ["tz", "🇹🇿", "Танзания", "Tanzania", "Africa"], ["th", "🇹🇭", "Таиланд", "Thailand", "Asia"],
+            ["tl", "🇹🇱", "Тимор-Лешти", "Timor-Leste", "Asia"], ["tg", "🇹🇬", "Того", "Togo", "Africa"],
+            ["to", "🇹🇴", "Тонга", "Tonga", "Oceania"], ["tt", "🇹🇹", "Тринидад", "Trinidad", "America"],
+            ["tn", "🇹🇳", "Тунис", "Tunisia", "Africa"], ["tr", "🇹🇷", "Турция", "Turkey", "Asia"],
+            ["tm", "🇹🇲", "Туркменистан", "Turkmenistan", "Asia"], ["tv", "🇹🇻", "Тувалу", "Tuvalu", "Oceania"],
+            ["ug", "🇺🇬", "Уганда", "Uganda", "Africa"], ["ua", "🇺🇦", "Украина", "Ukraine", "Europe"],
+            ["ae", "🇦🇪", "ОАЭ", "UAE", "Asia"], ["gb", "🇬🇧", "Великобритания", "UK", "Europe"],
+            ["us", "🇺🇸", "США", "USA", "America"], ["uy", "🇺🇾", "Уругвай", "Uruguay", "America"],
+            ["uz", "🇺🇿", "Узбекистан", "Uzbekistan", "Asia"], ["vu", "🇻🇺", "Вануату", "Vanuatu", "Oceania"],
+            ["va", "🇻🇦", "Ватикан", "Vatican", "Europe"], ["ve", "🇻🇪", "Венесуэла", "Venezuela", "America"],
+            ["vn", "🇻🇳", "Вьетнам", "Vietnam", "Asia"], ["ye", "🇾🇪", "Йемен", "Yemen", "Asia"],
+            ["zm", "🇿🇲", "Замбия", "Zambia", "Africa"], ["zw", "🇿🇼", "Зимбабве", "Zimbabwe", "Africa"]
+        ];
+const FLAGROUND={active:false,queue:[],total:10,index:0,score:0,locked:false,startedAt:0,won:false,nextTimer:null};
+function flagShuffle(items){const arr=items.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function flagElapsed(){const ms=Math.max(0,Date.now()-FLAGROUND.startedAt);return String(Math.floor(ms/60000)).padStart(2,"0")+":"+String(Math.floor(ms/1000)%60).padStart(2,"0")}
+function flagStart(){
+  if(FLAGROUND.nextTimer){clearTimeout(FLAGROUND.nextTimer);FLAGROUND.nextTimer=null}
+  stopTimer();finished=true;TGAME.active=false;MINES.active=false;minesStop();FLAGROUND.active=true;FLAGROUND.index=0;FLAGROUND.score=0;FLAGROUND.locked=false;FLAGROUND.won=false;FLAGROUND.startedAt=Date.now();FLAGROUND.queue=flagShuffle(FLAG_DATABASE).slice(0,FLAGROUND.total);
+  showScreen("flags-game");mEl("flags-result").classList.remove("open");flagRender();
+}
+function flagRender(){
+  if(!FLAGROUND.active)return;
+  if(FLAGROUND.index>=FLAGROUND.total){flagFinish();return}
+  FLAGROUND.locked=false;
+  const current=FLAGROUND.queue[FLAGROUND.index];
+  mEl("flags-score").textContent=FLAGROUND.score+" / "+FLAGROUND.total;
+  mEl("flags-progress-text").textContent=(FLAGROUND.index+1)+" / "+FLAGROUND.total;
+  mEl("flags-progress-fill").style.width=(FLAGROUND.index/FLAGROUND.total*100)+"%";
+  mEl("flags-time").textContent=flagElapsed();
+  const flag=mEl("flags-emoji");flag.textContent=current[1];flag.classList.remove("pop");void flag.offsetWidth;flag.classList.add("pop");
+  const container=mEl("flags-options");
+  container.className="flags-options";
+  container.replaceChildren();
+  container.style.display="grid";
+  container.style.visibility="visible";
+  container.style.opacity="1";
+  const decoys=FLAG_DATABASE.filter(item=>item[0]!==current[0]);
+  const options=flagShuffle([current,...flagShuffle(decoys).slice(0,3)]);
+  options.forEach((option,index)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="flags-option";
+    button.textContent=option[2];
+    button.setAttribute("aria-label","Ответ: "+option[2]);
+    button.style.setProperty("--option-index",String(index));
+    button.addEventListener("click",()=>flagAnswer(option,button,current));
+    container.appendChild(button);
+  });
+  const feedback=mEl("flags-feedback");
+  feedback.className="flags-feedback";
+  feedback.textContent="Выбери правильный ответ";
+}
+function flagAnswer(selected,button,correct){
+  if(!FLAGROUND.active||FLAGROUND.locked)return;FLAGROUND.locked=true;
+  const buttons=[...mEl("flags-options").querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
+  const good=selected===correct;
+  if(good){
+    FLAGROUND.score++;
+    button.classList.add("correct","answer-pop");
+    mEl("flags-feedback").textContent="Верно! Это "+correct[2]+".";
+    mEl("flags-feedback").className="flags-feedback good";
+  }else{
+    button.classList.add("wrong","answer-shake");
+    const correctButton=buttons.find(b=>b.textContent===correct[2]);
+    if(correctButton)correctButton.classList.add("correct","answer-pop");
+    mEl("flags-feedback").textContent="Неверно. Правильный ответ: "+correct[2]+".";
+    mEl("flags-feedback").className="flags-feedback bad";
+  }
+  mEl("flags-score").textContent=FLAGROUND.score+" / "+FLAGROUND.total;
+  FLAGROUND.nextTimer=setTimeout(()=>{FLAGROUND.index++;flagRender()},850);
+}
+function flagFinish(){
+  FLAGROUND.active=false;FLAGROUND.won=FLAGROUND.score>=7;
+  mEl("flags-progress-fill").style.width="100%";mEl("flags-progress-text").textContent=FLAGROUND.total+" / "+FLAGROUND.total;mEl("flags-time").textContent=flagElapsed();
+  mEl("flags-result-symbol").textContent=FLAGROUND.won?"✦":"⚑";
+  mEl("flags-result-title").textContent=FLAGROUND.won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"РАУНД НЕ ПРОЙДЕН";
+  mEl("flags-result-copy").textContent=FLAGROUND.won?"Ты правильно определил не менее семи стран из десяти. Путь открыт.":"Нужно набрать минимум 7 правильных ответов из 10. Попробуй ещё раз.";
+  mEl("flags-result-score").textContent=FLAGROUND.score+" / "+FLAGROUND.total;
+  mEl("flags-result-time").textContent=flagElapsed();
+  mEl("flags-next").hidden=!FLAGROUND.won;
+  mEl("flags-result").classList.add("open");
+}
+function flagNext(){if(!FLAGROUND.won)return;rebusStart();}
+function flagExit(){if(FLAGROUND.nextTimer){clearTimeout(FLAGROUND.nextTimer);FLAGROUND.nextTimer=null}FLAGROUND.active=false;showScreen("home")}
+mEl("flags-next").addEventListener("click",flagNext);
+mEl("flags-retry").addEventListener("click",flagStart);
+mEl("flags-home").addEventListener("click",flagExit);
+mEl("flags-quit").addEventListener("click",flagExit);
+
+
 
 
 /* ROUND V: REBUS — puzzle set adapted from Ali-Good-Gaming/rebus */
