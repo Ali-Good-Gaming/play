@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#061b20"><meta name="description" content="ALI-GG — шесть испытаний в мире древних руин."><title>ALI-GG — Испытание: Угадай число</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=dc6c47d"><script src="script.js?v=dc6c47d" defer></script></head>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#061b20"><meta name="description" content="ALI-GG — шесть испытаний в мире древних руин."><title>ALI-GG — Испытание: Угадай число</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=finale-mxvaxwgv"><script src="script.js?v=finale-mxvaxwgv" defer></script></head>
 <body><div class="world" aria-hidden="true"><div class="mist mist-a"></div><div class="mist mist-b"></div><div class="canopy left"></div><div class="canopy right"></div><div class="ruin left"></div><div class="ruin right"></div><div class="portal"><i></i><b></b></div><div class="torch left"><i></i></div><div class="torch right"><i></i></div><div class="ground"></div><div class="embers" id="embers"></div><div class="cursor-light" id="cursor-light"></div></div>
 <main class="app"><header class="topbar"><a class="brand" href="#" data-screen="home"><span class="brand-mark">A</span><span>ALI-GG<small>GAMES</small></span></a><button class="sound-toggle" id="ambience-toggle" type="button" aria-pressed="false">✧ <span>ЭФФЕКТЫ</span></button></header>
 <section class="screen active" id="screen-home"><div class="home-content"><h1>ALI-GG</h1><div class="menu-list"><button class="parchment primary" data-screen="number-game"><span class="menu-icon" aria-hidden="true">▶</span><span>Играть</span></button><button class="parchment" data-screen="settings"><span class="menu-icon" aria-hidden="true">⚙</span><span>Настройки</span></button><button class="parchment" data-screen="about"><span class="menu-icon" aria-hidden="true">✦</span><span>Об авторе</span></button><button class="parchment" data-screen="achievements"><span class="menu-icon" aria-hidden="true">♜</span><span>Достижения</span></button></div></div></section>
@@ -108,7 +108,7 @@
     <div class="world-overlay" id="world-result"><div class="world-result-card">
       <span id="world-result-symbol">✦</span><h3 id="world-result-title">Локация определена</h3>
       <p id="world-result-copy"></p><strong id="world-result-country">Нидерланды</strong>
-      <button class="parchment" id="world-retry" type="button">Попробовать ещё раз</button>
+      <button class="parchment" id="world-finale" type="button">Завершить приключение</button><button class="parchment" id="world-retry" type="button">Попробовать ещё раз</button>
       <button class="parchment" id="world-home" type="button">На главную</button>
     </div></div>
     <div class="game-actions"><button class="parchment exit-round" id="world-quit" type="button"><span class="menu-icon">←</span><span>Выйти из раунда</span></button></div>
@@ -117,5 +117,28 @@
 </section>
 <section class="screen sub-screen" id="screen-settings"><div class="panel-heading"><p class="eyebrow">ТВОЁ ПУТЕШЕСТВИЕ</p><h2>Настройки</h2><p>Настрой игровой мир под себя.</p></div><div class="settings-list"><div class="level-settings"><h3>Сложность игры</h3><div class="level-list"><button class="level-card selected" data-level="easy"><strong>I</strong><span><b>Путник</b><small>Лёгкая сложность</small></span><i>ВЫБРАНО</i></button><button class="level-card" data-level="normal"><strong>II</strong><span><b>Искатель</b><small>Средняя сложность</small></span><i>СКОРО</i></button><button class="level-card" data-level="hard"><strong>III</strong><span><b>Хранитель</b><small>Высокая сложность</small></span><i>СКОРО</i></button></div></div><label class="setting-row"><span><b>Анимация частиц</b><small>Мерцание магической пыли</small></span><input id="particles-setting" type="checkbox" checked></label><label class="setting-row"><span><b>Движение фона</b><small>Лёгкое движение тумана</small></span><input id="motion-setting" type="checkbox" checked></label></div><button class="parchment back" data-screen="home">← На главную</button></section>
 <section class="screen sub-screen" id="screen-achievements"><div class="panel-heading"><p class="eyebrow">ТВОИ СВЕРШЕНИЯ</p><h2>Достижения</h2><p>Каждый великий путь начинается с первого шага.</p></div><div class="empty-state"><span>♜</span><b>Летопись пока пуста</b><small>Пройди испытания, чтобы здесь появились твои достижения.</small></div><button class="parchment back" data-screen="home">← На главную</button></section>
-<section class="screen sub-screen" id="screen-about"><div class="panel-heading"><p class="eyebrow">ЛЕГЕНДА НАЧИНАЕТСЯ</p><h2>Об авторе</h2></div><div class="about-copy"><p><strong>ALI-GG</strong> — авторский игровой проект, созданный Али.</p><p>Здесь собраны мини-игры на логику, реакцию, внимательность и кругозор. Проект развивается и будет пополняться новыми испытаниями.</p></div><button class="parchment back" data-screen="home">← На главную</button></section></main>
+<section class="screen sub-screen" id="screen-about"><div class="panel-heading"><p class="eyebrow">ЛЕГЕНДА НАЧИНАЕТСЯ</p><h2>Об авторе</h2></div><div class="about-copy"><p><strong>ALI-GG</strong> — авторский игровой проект, созданный Али.</p><p>Здесь собраны мини-игры на логику, реакцию, внимательность и кругозор. Проект развивается и будет пополняться новыми испытаниями.</p></div><button class="parchment back" data-screen="home">← На главную</button></section>
+<section class="screen finale-screen" id="screen-finale">
+  <div class="finale-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="finale-card">
+    <div class="finale-crown" aria-hidden="true">♛</div>
+    <p class="eyebrow">ALI-GG · ПОСЛЕДНЯЯ ГЛАВА</p>
+    <h2>ЛЕГЕНДА СОЗДАНА</h2>
+    <h3>Ты прошёл весь путь!</h3>
+    <p class="finale-subtitle">Шесть испытаний. Шесть шагов к победе.</p>
+    <div class="finale-journey" aria-label="Все шесть испытаний завершены"><span>?</span><span>▦</span><span>✹</span><span>⚑</span><span>✧</span><span>⌖</span></div>
+    <div class="finale-copy">
+      <p>Ты доказал, что умеешь мыслить, замечать детали, сохранять хладнокровие и находить выход даже из самых непростых задач.</p>
+      <p>Но главное — ты не сдался и дошёл до самого конца.</p>
+      <p><strong>Это достижение, которым действительно можно гордиться.</strong></p>
+      <p>Запомни: настоящая победа — не только результат, но и путь, который ты преодолел.</p>
+    </div>
+    <div class="finale-title">ТЫ — ПОБЕДИТЕЛЬ ALI-GG!</div>
+    <p class="finale-thanks">Спасибо, что стал частью этого приключения.</p>
+    <div class="finale-actions">
+      <button class="parchment primary" id="finale-replay" type="button">↻ Пройти ещё раз</button>
+      <button class="parchment" id="finale-home" type="button">⌂ На главную</button>
+    </div>
+  </div>
+</section></main>
 <div class="modal" id="notice-modal" aria-hidden="true" role="dialog" aria-modal="true"><div class="modal-card"><span>✧</span><h2>Испытание готовится</h2><p id="notice-text"></p><button class="parchment" id="modal-close">Понятно</button></div></div><div class="toast" id="toast" role="status" aria-live="polite"></div></body></html>

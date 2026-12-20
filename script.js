@@ -642,6 +642,9 @@ function worldExit(){
   showScreen("home");
 }
 mEl("world-retry").addEventListener("click",worldStart);
+mEl("world-finale").addEventListener("click",()=>showScreen("finale"));
+mEl("finale-replay").addEventListener("click",startRound);
+mEl("finale-home").addEventListener("click",()=>showScreen("home"));
 mEl("world-home").addEventListener("click",worldExit);
 mEl("world-quit").addEventListener("click",worldExit);
 
