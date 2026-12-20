@@ -533,7 +533,53 @@ function rebusFinish(){
 }
 function rebusNext(){if(!REBUSROUND.won)return;showToast("Шестое испытание — география — ещё готовится.")}
 function rebusExit(){REBUSROUND.active=false;if(REBUSROUND.timer){clearInterval(REBUSROUND.timer);REBUSROUND.timer=null}if(REBUSROUND.nextTimer){clearTimeout(REBUSROUND.nextTimer);REBUSROUND.nextTimer=null}showScreen("home")}
+
 mEl("rebus-answer-form").addEventListener("submit",rebusCheck);mEl("rebus-hint-button").addEventListener("click",rebusHint);mEl("rebus-next").addEventListener("click",rebusNext);mEl("rebus-retry").addEventListener("click",rebusStart);mEl("rebus-home").addEventListener("click",rebusExit);mEl("rebus-quit").addEventListener("click",rebusExit);
+
+/* TEMPORARY DEVELOPER PANEL: open by clicking the ALI-GG logo five times. */
+(function installDevPanel(){
+  const brand=$(".brand");
+  if(!brand)return;
+  let taps=0,tapReset=null;
+  const style=document.createElement("style");
+  style.textContent=`
+    .dev-panel{position:fixed;inset:0;z-index:10000;display:none;place-items:center;padding:20px;background:#020b10dd;backdrop-filter:blur(12px)}
+    .dev-panel.open{display:grid}
+    .dev-panel-card{width:min(440px,100%);max-height:85vh;overflow:auto;padding:24px;border:1px solid #b88d55;border-radius:18px;background:linear-gradient(145deg,#102d32,#06171d);box-shadow:0 20px 80px #000b}
+    .dev-panel h2{margin:0 0 8px;color:#f0cc91;font:700 22px Cinzel,serif;text-align:center}
+    .dev-panel p{margin:0 0 18px;color:#b9c9c4;font-size:12px;text-align:center}
+    .dev-panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .dev-panel button{min-height:44px;border:1px solid #8e754e;border-radius:9px;background:#173c42;color:#f4e5c9;font:600 13px Manrope,sans-serif;cursor:pointer}
+    .dev-panel button:disabled{opacity:.35;cursor:not-allowed}
+    .dev-panel .dev-close{display:block;width:100%;margin-top:14px;background:#382b20}
+    .dev-panel small{display:block;margin-top:12px;color:#8da49e;text-align:center}
+  `;
+  document.head.appendChild(style);
+  const panel=document.createElement("div");
+  panel.className="dev-panel";
+  panel.innerHTML='<div class="dev-panel-card" role="dialog" aria-modal="true" aria-label="Тестирование игр"><h2>ТЕСТОВЫЙ РЕЖИМ</h2><p>Запуск любой игры напрямую — без предыдущих испытаний.</p><div class="dev-panel-grid"><button data-test-game="number">1 · Угадай число</button><button data-test-game="tetris">2 · Тетрис</button><button data-test-game="mines">3 · Сапёр</button><button data-test-game="flags">4 · Угадай флаг</button><button data-test-game="rebus">5 · Ребус</button><button disabled>6 · География — скоро</button></div><button class="dev-close" type="button">Закрыть</button><small>Временная панель разработчика</small></div>';
+  document.body.appendChild(panel);
+  const open=()=>panel.classList.add("open");
+  const close=()=>panel.classList.remove("open");
+  brand.addEventListener("click",()=>{
+    taps++;
+    if(tapReset)clearTimeout(tapReset);
+    tapReset=setTimeout(()=>{taps=0},1300);
+    if(taps>=5){taps=0;open()}
+  });
+  panel.querySelector(".dev-close").addEventListener("click",close);
+  panel.addEventListener("click",e=>{if(e.target===panel)close()});
+  panel.querySelectorAll("[data-test-game]").forEach(button=>button.addEventListener("click",()=>{
+    close();
+    const game=button.dataset.testGame;
+    if(game==="number")openNumberGame();
+    else if(game==="tetris")startTetris();
+    else if(game==="mines")minesStart();
+    else if(game==="flags")flagStart();
+    else if(game==="rebus")rebusStart();
+  }));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.classList.contains("open"))close()});
+})();
 
 refreshBest();
 })();
