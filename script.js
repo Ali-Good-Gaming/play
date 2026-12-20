@@ -163,19 +163,44 @@ function flagRender(){
   mEl("flags-progress-fill").style.width=(FLAGROUND.index/FLAGROUND.total*100)+"%";
   mEl("flags-time").textContent=flagElapsed();
   const flag=mEl("flags-emoji");flag.textContent=current[1];flag.classList.remove("pop");void flag.offsetWidth;flag.classList.add("pop");
-  const options=flagShuffle([current,...flagShuffle(FLAG_DATABASE.filter(item=>item!==current)).slice(0,3)]);
-  const container=mEl("flags-options");container.replaceChildren();
-  options.forEach(option=>{
-    const button=document.createElement("button");button.type="button";button.className="flags-option";button.textContent=option[2];button.addEventListener("click",()=>flagAnswer(option,button,current));container.appendChild(button);
+  const container=mEl("flags-options");
+  container.className="flags-options";
+  container.replaceChildren();
+  container.style.display="grid";
+  container.style.visibility="visible";
+  container.style.opacity="1";
+  const decoys=FLAG_DATABASE.filter(item=>item[0]!==current[0]);
+  const options=flagShuffle([current,...flagShuffle(decoys).slice(0,3)]);
+  options.forEach((option,index)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="flags-option";
+    button.textContent=option[2];
+    button.setAttribute("aria-label","Ответ: "+option[2]);
+    button.style.setProperty("--option-index",String(index));
+    button.addEventListener("click",()=>flagAnswer(option,button,current));
+    container.appendChild(button);
   });
-  const feedback=mEl("flags-feedback");feedback.className="flags-feedback";feedback.textContent="Выбери правильный ответ";
+  const feedback=mEl("flags-feedback");
+  feedback.className="flags-feedback";
+  feedback.textContent="Выбери правильный ответ";
 }
 function flagAnswer(selected,button,correct){
   if(!FLAGROUND.active||FLAGROUND.locked)return;FLAGROUND.locked=true;
   const buttons=[...mEl("flags-options").querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
   const good=selected===correct;
-  if(good){FLAGROUND.score++;button.classList.add("correct");mEl("flags-feedback").textContent="Верно! Это "+correct[2]+".";mEl("flags-feedback").className="flags-feedback good"}
-  else{button.classList.add("wrong");const correctButton=buttons.find(b=>b.textContent===correct[2]);if(correctButton)correctButton.classList.add("correct");mEl("flags-feedback").textContent="Правильный ответ: "+correct[2];mEl("flags-feedback").className="flags-feedback bad"}
+  if(good){
+    FLAGROUND.score++;
+    button.classList.add("correct","answer-pop");
+    mEl("flags-feedback").textContent="Верно! Это "+correct[2]+".";
+    mEl("flags-feedback").className="flags-feedback good";
+  }else{
+    button.classList.add("wrong","answer-shake");
+    const correctButton=buttons.find(b=>b.textContent===correct[2]);
+    if(correctButton)correctButton.classList.add("correct","answer-pop");
+    mEl("flags-feedback").textContent="Неверно. Правильный ответ: "+correct[2]+".";
+    mEl("flags-feedback").className="flags-feedback bad";
+  }
   mEl("flags-score").textContent=FLAGROUND.score+" / "+FLAGROUND.total;
   FLAGROUND.nextTimer=setTimeout(()=>{FLAGROUND.index++;flagRender()},850);
 }
