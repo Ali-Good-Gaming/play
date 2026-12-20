@@ -594,14 +594,26 @@ mEl("rebus-answer-form").addEventListener("submit",rebusCheck);mEl("rebus-hint-b
   });
   panel.querySelector(".dev-close").addEventListener("click",close);
   panel.addEventListener("click",e=>{if(e.target===panel)close()});
-  panel.querySelectorAll("[data-test-game]").forEach(button=>button.addEventListener("click",()=>{
-    close();
+  panel.querySelectorAll("[data-test-game]").forEach(button=>button.addEventListener("click",event=>{
+    event.preventDefault();
+    event.stopPropagation();
     const game=button.dataset.testGame;
-    if(game==="number")openNumberGame();
-    else if(game==="tetris")startTetris();
-    else if(game==="mines")minesStart();
-    else if(game==="flags")flagStart();
-    else if(game==="rebus")rebusStart();
+    const target={number:"number-game",tetris:"tetris-game",mines:"mines-game",flags:"flags-game",rebus:"rebus-game"}[game];
+    close();
+    if(!target)return;
+    // Navigate immediately, then initialize the selected game. This keeps the
+    // test launcher usable even if a game's setup routine throws an error.
+    showScreen(target);
+    try{
+      if(game==="number")openNumberGame();
+      else if(game==="tetris")startTetris();
+      else if(game==="mines")minesStart();
+      else if(game==="flags")flagStart();
+      else if(game==="rebus")rebusStart();
+    }catch(error){
+      console.error("ALI-GG test launcher:",game,error);
+      showToast("Не удалось запустить игру. Ошибка записана в консоль.");
+    }
   }));
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.classList.contains("open"))close()});
 })();
