@@ -74,6 +74,22 @@
   </div>
 </section>
 
+
+<section class="screen sub-screen rebus-screen" id="screen-rebus-game">
+<div class="rebus-shell" id="rebus-shell">
+<div class="number-topline"><span class="eyebrow">ИСПЫТАНИЕ V · СООБРАЗИТЕЛЬНОСТЬ</span><span class="round-label">РАУНД <b>05</b></span></div>
+<div class="rebus-heading"><h2>Разгадай ребус</h2><p>Расшифруй изображение и введи слово. Всего 8 загадок.</p></div>
+<div class="rebus-hud"><div class="rebus-stat"><small>РЕБУС</small><strong id="rebus-progress">1 / 8</strong></div><div class="rebus-progress"><div class="rebus-progress-track"><i id="rebus-progress-fill"></i></div></div><div class="rebus-stat"><small>ВРЕМЯ</small><strong id="rebus-time">00:00</strong></div></div>
+<div class="rebus-card">
+<div class="rebus-image-wrap"><img id="rebus-image" src="https://raw.githubusercontent.com/Ali-Good-Gaming/rebus/main/assets/image1.jpg" alt="Ребус" draggable="false"></div>
+<div class="rebus-hint" id="rebus-hint" aria-live="polite"></div>
+<form class="rebus-answer-form" id="rebus-answer-form"><input id="rebus-answer" type="text" autocomplete="off" placeholder="ТВОЙ ОТВЕТ" aria-label="Ответ на ребус"><button class="parchment" type="submit">Проверить <span>→</span></button></form>
+<div class="rebus-feedback" id="rebus-feedback" aria-live="polite">Введи ответ и нажми Enter</div>
+<div class="rebus-tools"><button class="rebus-hint-button" id="rebus-hint-button" type="button">✧ ПОДСКАЗКА</button><span id="rebus-hint-status">Подсказка доступна</span></div>
+</div>
+<div class="game-actions"><button class="parchment exit-round" id="rebus-quit" type="button"><span class="menu-icon">←</span><span>Выйти из раунда</span></button></div>
+<div class="rebus-overlay" id="rebus-result"><div class="rebus-result-card"><span id="rebus-result-symbol">✦</span><h3 id="rebus-result-title">ИСПЫТАНИЕ ПРОЙДЕНО!</h3><p id="rebus-result-copy"></p><strong id="rebus-result-time">00:00</strong><button class="parchment" id="rebus-next" type="button">Следующее испытание</button><button class="parchment" id="rebus-retry" type="button">Повторить раунд</button><button class="parchment" id="rebus-home" type="button">В главное меню</button></div></div>
+</div></section>
 <section class="screen sub-screen" id="screen-settings"><div class="panel-heading"><p class="eyebrow">ТВОЁ ПУТЕШЕСТВИЕ</p><h2>Настройки</h2><p>Настрой игровой мир под себя.</p></div><div class="settings-list"><div class="level-settings"><h3>Сложность игры</h3><div class="level-list"><button class="level-card selected" data-level="easy"><strong>I</strong><span><b>Путник</b><small>Лёгкая сложность</small></span><i>ВЫБРАНО</i></button><button class="level-card" data-level="normal"><strong>II</strong><span><b>Искатель</b><small>Средняя сложность</small></span><i>СКОРО</i></button><button class="level-card" data-level="hard"><strong>III</strong><span><b>Хранитель</b><small>Высокая сложность</small></span><i>СКОРО</i></button></div></div><label class="setting-row"><span><b>Анимация частиц</b><small>Мерцание магической пыли</small></span><input id="particles-setting" type="checkbox" checked></label><label class="setting-row"><span><b>Движение фона</b><small>Лёгкое движение тумана</small></span><input id="motion-setting" type="checkbox" checked></label></div><button class="parchment back" data-screen="home">← На главную</button></section>
 <section class="screen sub-screen" id="screen-achievements"><div class="panel-heading"><p class="eyebrow">ТВОИ СВЕРШЕНИЯ</p><h2>Достижения</h2><p>Каждый великий путь начинается с первого шага.</p></div><div class="empty-state"><span>♜</span><b>Летопись пока пуста</b><small>Пройди испытания, чтобы здесь появились твои достижения.</small></div><button class="parchment back" data-screen="home">← На главную</button></section>
 <section class="screen sub-screen" id="screen-about"><div class="panel-heading"><p class="eyebrow">ЛЕГЕНДА НАЧИНАЕТСЯ</p><h2>Об авторе</h2></div><div class="about-copy"><p><strong>ALI-GG</strong> — авторский игровой проект, созданный Али.</p><p>Здесь собраны мини-игры на логику, реакцию, внимательность и кругозор. Проект развивается и будет пополняться новыми испытаниями.</p></div><button class="parchment back" data-screen="home">← На главную</button></section></main>

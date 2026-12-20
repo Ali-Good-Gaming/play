@@ -190,7 +190,7 @@ function flagFinish(){
   mEl("flags-next").hidden=!FLAGROUND.won;
   mEl("flags-result").classList.add("open");
 }
-function flagNext(){if(!FLAGROUND.won)return;showToast("Пятое испытание ещё готовится.");}
+function flagNext(){if(!FLAGROUND.won)return;rebusStart();}
 function flagExit(){if(FLAGROUND.nextTimer){clearTimeout(FLAGROUND.nextTimer);FLAGROUND.nextTimer=null}FLAGROUND.active=false;showScreen("home")}
 mEl("flags-next").addEventListener("click",flagNext);
 mEl("flags-retry").addEventListener("click",flagStart);
@@ -309,6 +309,7 @@ document.addEventListener("keydown", event => {
   if (event.key === "Enter" && $("#screen-number-game").classList.contains("active") && finished && $("#result-overlay")) { event.preventDefault(); $("#next-round")?.click(); return; }
   if (event.key === "Enter" && $("#screen-mines-game").classList.contains("active") && MINES.won) { event.preventDefault(); minesNext(); return; }
   if (event.key === "Enter" && $("#screen-flags-game").classList.contains("active") && FLAGROUND.won && $("#flags-result").classList.contains("open")) { event.preventDefault(); flagNext(); return; }
+  if (event.key === "Enter" && $("#screen-rebus-game").classList.contains("active") && REBUSROUND.won && $("#rebus-result").classList.contains("open")) { event.preventDefault(); rebusNext(); return; }
   if (event.key === "Escape") {
     closeModal();
     if ($("#screen-number-game").classList.contains("active")) { stopTimer(); finished = true; showScreen("home"); }
@@ -478,6 +479,52 @@ function minesFinish(won){
 }
 function minesNext(){if(!MINES.won)return;flagStart();}
 mEl("mines-reset").addEventListener("click",minesStart);mEl("mines-retry").addEventListener("click",minesStart);mEl("mines-next").addEventListener("click",minesNext);mEl("mines-home").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});mEl("mines-quit").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});
+
+
+/* ROUND V: REBUS — puzzle set adapted from Ali-Good-Gaming/rebus */
+const REBUS_DATA=[
+{answer:"Куба",hint:"Островное государство в Карибском море.",image:"https://raw.githubusercontent.com/Ali-Good-Gaming/rebus/main/assets/image1.jpg"},
+{answer:"Любовь",hint:"Сильное чувство, которое объединяет людей.",image:"https://raw.githubusercontent.com/Ali-Good-Gaming/rebus/main/assets/image2.jpg"},
+{answer:"Бананы",hint:"Жёлтые тропические фрукты.",image:"https://raw.githubusercontent.com/Ali-Good-Gaming/rebus/main/assets/image3.jpg"},
+{answer:"Водка",hint:"Традиционный крепкий напиток.",image:"https://raw.githubusercontent.com/Ali-Good-Gaming/rebus/main/assets/image4.jpg"},
+{answer:"Пожар",hint:"Неконтролируемое горение.",image:"https://raw.githubusercontent.com/Ali-Good-Gaming/rebus/main/assets/image5.jpg"},
+{answer:"Австрия",hint:"Европейская страна со столицей Веной.",image:"https://raw.githubusercontent.com/Ali-Good-Gaming/rebus/main/assets/image6.jpg"},
+{answer:"Дружба",hint:"Близкие отношения между людьми.",image:"https://raw.githubusercontent.com/Ali-Good-Gaming/rebus/main/assets/image7.jpg"},
+{answer:"Поднос",hint:"Предмет, на котором подают еду и напитки.",image:"https://raw.githubusercontent.com/Ali-Good-Gaming/rebus/main/assets/image8.jpg"}];
+const REBUSROUND={active:false,won:false,queue:[],index:0,startedAt:0,timer:null,nextTimer:null,hintUsed:false,locked:false};
+function rebusTime(){const s=Math.floor((Date.now()-REBUSROUND.startedAt)/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function rebusShuffle(a){const out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+function rebusStart(){
+ if(REBUSROUND.timer)clearInterval(REBUSROUND.timer);if(REBUSROUND.nextTimer)clearTimeout(REBUSROUND.nextTimer);
+ stopTimer();finished=true;TGAME.active=false;MINES.active=false;FLAGROUND.active=false;minesStop();
+ REBUSROUND.active=true;REBUSROUND.won=false;REBUSROUND.queue=rebusShuffle(REBUS_DATA);REBUSROUND.index=0;REBUSROUND.startedAt=Date.now();REBUSROUND.hintUsed=false;REBUSROUND.locked=false;
+ showScreen("rebus-game");mEl("rebus-result").classList.remove("open");rebusRender();
+ REBUSROUND.timer=setInterval(()=>{if(REBUSROUND.active)mEl("rebus-time").textContent=rebusTime()},250);
+}
+function rebusRender(){
+ if(!REBUSROUND.active)return;const item=REBUSROUND.queue[REBUSROUND.index];REBUSROUND.locked=false;REBUSROUND.hintUsed=false;
+ mEl("rebus-progress").textContent=(REBUSROUND.index+1)+" / "+REBUSROUND.queue.length;mEl("rebus-progress-fill").style.width=(REBUSROUND.index/REBUSROUND.queue.length*100)+"%";mEl("rebus-time").textContent=rebusTime();
+ const image=mEl("rebus-image");image.classList.remove("rebus-pop");image.src=item.image;void image.offsetWidth;image.classList.add("rebus-pop");
+ mEl("rebus-answer").value="";mEl("rebus-answer").disabled=false;mEl("rebus-hint").textContent="";mEl("rebus-feedback").textContent="Введи ответ и нажми Enter";mEl("rebus-feedback").className="rebus-feedback";mEl("rebus-hint-button").disabled=false;mEl("rebus-hint-status").textContent="Подсказка доступна";
+ setTimeout(()=>{if(REBUSROUND.active)mEl("rebus-answer").focus()},80);
+}
+function rebusNormalize(v){return v.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^а-яa-z0-9]/g,"")}
+function rebusCheck(e){
+ e.preventDefault();if(!REBUSROUND.active||REBUSROUND.locked)return;
+ const input=mEl("rebus-answer"),answer=REBUSROUND.queue[REBUSROUND.index].answer;
+ if(rebusNormalize(input.value)===rebusNormalize(answer)){
+  REBUSROUND.locked=true;input.disabled=true;mEl("rebus-feedback").textContent="Верно! Ответ: "+answer;mEl("rebus-feedback").className="rebus-feedback good";
+  REBUSROUND.nextTimer=setTimeout(()=>{REBUSROUND.nextTimer=null;REBUSROUND.index++;if(REBUSROUND.index>=REBUSROUND.queue.length)rebusFinish();else rebusRender()},520);
+ }else{input.classList.remove("shake");void input.offsetWidth;input.classList.add("shake");mEl("rebus-feedback").textContent="Не совсем. Попробуй ещё раз.";mEl("rebus-feedback").className="rebus-feedback bad";setTimeout(()=>input.classList.remove("shake"),380);input.select()}
+}
+function rebusHint(){if(!REBUSROUND.active||REBUSROUND.hintUsed)return;REBUSROUND.hintUsed=true;mEl("rebus-hint").textContent=REBUSROUND.queue[REBUSROUND.index].hint;mEl("rebus-hint-button").disabled=true;mEl("rebus-hint-status").textContent="Подсказка использована"}
+function rebusFinish(){
+ REBUSROUND.active=false;REBUSROUND.won=true;if(REBUSROUND.timer){clearInterval(REBUSROUND.timer);REBUSROUND.timer=null}
+ const elapsed=rebusTime();mEl("rebus-time").textContent=elapsed;mEl("rebus-progress").textContent="8 / 8";mEl("rebus-progress-fill").style.width="100%";mEl("rebus-result-symbol").textContent="✦";mEl("rebus-result-title").textContent="ИСПЫТАНИЕ ПРОЙДЕНО!";mEl("rebus-result-copy").textContent="Все восемь ребусов разгаданы. Путь к последнему испытанию открыт.";mEl("rebus-result-time").textContent=elapsed;mEl("rebus-result").classList.add("open");
+}
+function rebusNext(){if(!REBUSROUND.won)return;showToast("Шестое испытание — география — ещё готовится.")}
+function rebusExit(){REBUSROUND.active=false;if(REBUSROUND.timer){clearInterval(REBUSROUND.timer);REBUSROUND.timer=null}if(REBUSROUND.nextTimer){clearTimeout(REBUSROUND.nextTimer);REBUSROUND.nextTimer=null}showScreen("home")}
+mEl("rebus-answer-form").addEventListener("submit",rebusCheck);mEl("rebus-hint-button").addEventListener("click",rebusHint);mEl("rebus-next").addEventListener("click",rebusNext);mEl("rebus-retry").addEventListener("click",rebusStart);mEl("rebus-home").addEventListener("click",rebusExit);mEl("rebus-quit").addEventListener("click",rebusExit);
 
 refreshBest();
 })();
