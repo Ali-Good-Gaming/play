@@ -480,7 +480,10 @@ function minesFinish(won){
 function minesNext(){
   if(MINES.resultTimer){clearTimeout(MINES.resultTimer);MINES.resultTimer=null;}
   MINES.active=false;
+  minesStop();
   mEl("mines-result").classList.remove("open");
+  // Switch screens first so navigation still succeeds if round initialization hits an error.
+  showScreen("flags-game");
   flagStart();
 }
 mEl("mines-reset").addEventListener("click",minesStart);mEl("mines-retry").addEventListener("click",minesStart);
