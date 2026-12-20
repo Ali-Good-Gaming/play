@@ -477,8 +477,15 @@ function minesFinish(won){
   mEl("mines-result-symbol").textContent=won?"✦":"✹";mEl("mines-result-title").textContent=won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"МИНА ОБНАРУЖЕНА";mEl("mines-result-copy").textContent=won?"Все безопасные клетки открыты. Путь к следующему испытанию открыт.":"Попробуй ещё раз — первая клетка снова будет безопасной.";mEl("mines-result-time").textContent=minesTime();mEl("mines-next").hidden=!won;
   MINES.resultTimer=setTimeout(()=>{if(!MINES.active)mEl("mines-result").classList.add("open")},Math.min(650,revealIndex*22+180));
 }
-function minesNext(){if(!MINES.won)return;flagStart();}
-mEl("mines-reset").addEventListener("click",minesStart);mEl("mines-retry").addEventListener("click",minesStart);mEl("mines-next").addEventListener("click",minesNext);mEl("mines-home").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});mEl("mines-quit").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});
+function minesNext(){
+  if(MINES.resultTimer){clearTimeout(MINES.resultTimer);MINES.resultTimer=null;}
+  if(!MINES.won)return;
+  MINES.active=false;
+  mEl("mines-result").classList.remove("open");
+  flagStart();
+}
+mEl("mines-reset").addEventListener("click",minesStart);mEl("mines-retry").addEventListener("click",minesStart);
+mEl("mines-next").onclick=()=>minesNext();mEl("mines-home").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});mEl("mines-quit").addEventListener("click",()=>{minesStop();MINES.active=false;showScreen("home")});
 
 
 /* ROUND V: REBUS — puzzle set adapted from Ali-Good-Gaming/rebus */
