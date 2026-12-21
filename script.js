@@ -2,17 +2,17 @@
 "use strict";
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const screens = $(".screen");
+const screens = $$(".screen");
 // Lightweight RU/EN layer: add data-i18n keys as the interface is translated.
 const I18N = {
   ru: {play:"Играть",settings:"Настройки",about:"Об авторе",achievements:"Достижения",aboutEyebrow:"ЛЕГЕНДА НАЧИНАЕТСЯ",aboutIntro:"— авторский игровой проект, созданный Али.",aboutDescription:"Здесь собраны мини-игры на логику, реакцию, внимательность и кругозор. Проект развивается и будет пополняться новыми испытаниями.",socialTitle:"Мои соцсети",backHome:"← На главную"},
   en: {play:"Play",settings:"Settings",about:"About",achievements:"Achievements",aboutEyebrow:"THE LEGEND BEGINS",aboutIntro:"— an indie game project created by Ali.",aboutDescription:"A collection of mini-games focused on logic, reaction, attention and general knowledge. The project is growing, with more challenges on the way.",socialTitle:"My social media",backHome:"← Back to home"}
 };
-const languageButtons = $("[data-lang]");
+const languageButtons = $$("[data-lang]");
 function applyLanguage(language) {
   const lang = I18N[language] ? language : "ru";
   document.documentElement.lang = lang;
-  $("[data-i18n]").forEach(node => {
+  $$("[data-i18n]").forEach(node => {
     const value = I18N[lang][node.dataset.i18n];
     if (value !== undefined) node.textContent = value;
   });
