@@ -236,3 +236,31 @@ body:has(#screen-tetris-game.active) .app{height:100dvh;min-height:0}
 .finale-stat-number{color:#c3a16b;font-size:9px;letter-spacing:1px}.finale-stat b{color:#d8dfd1;font-size:10px;font-weight:700}.finale-stat strong{color:#f4d18e;font-size:10px;font-weight:800;text-align:center;overflow-wrap:anywhere}
 .finale-stats-note{margin:8px auto 0;color:#8da79b;font-size:9px;max-width:500px;line-height:1.5}.finale-copy p{margin-bottom:8px}
 @media(max-width:520px){.finale-total{margin:12px auto 10px;padding:10px}.finale-stats{gap:5px}.finale-stat{padding:7px 3px}.finale-stat b,.finale-stat strong{font-size:9px}.finale-stats-note{font-size:8px}}
+
+
+/* HOME MENU — MYSTERIOUS EXPLORABLE BACKDROP */
+body:has(#screen-home.active) .world{
+  background:
+    linear-gradient(180deg,rgba(1,8,18,.64),rgba(2,10,20,.48) 48%,rgba(1,7,15,.72)),
+    url("assets/menu-bg.jpg") center center / cover no-repeat,
+    #030b18;
+}
+body:has(#screen-home.active) .world:before{
+  background:
+    radial-gradient(ellipse at center,transparent 15%,rgba(1,5,14,.22) 68%,rgba(0,3,10,.72) 100%),
+    linear-gradient(0deg,rgba(0,4,12,.55),transparent 42%,rgba(0,4,12,.25));
+}
+body:has(#screen-home.active) .world > .mist,
+body:has(#screen-home.active) .world > .canopy,
+body:has(#screen-home.active) .world > .ruin,
+body:has(#screen-home.active) .world > .portal,
+body:has(#screen-home.active) .world > .torch,
+body:has(#screen-home.active) .world > .ground{display:none}
+body:has(#screen-home.active) .world .cursor-light{
+  opacity:1;
+  background:radial-gradient(circle 230px at var(--light-x,50%) var(--light-y,50%),rgba(255,221,164,.28) 0%,rgba(255,190,115,.14) 28%,rgba(255,160,90,.055) 52%,transparent 76%);
+  mix-blend-mode:screen;
+}
+@media (hover:none){
+  body:has(#screen-home.active) .world .cursor-light{opacity:0}
+}
