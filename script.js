@@ -2,7 +2,32 @@
 "use strict";
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const screens = $$(".screen");
+const screens = $(".screen");
+// Lightweight RU/EN layer: add data-i18n keys as the interface is translated.
+const I18N = {
+  ru: {play:"Играть",settings:"Настройки",about:"Об авторе",achievements:"Достижения",aboutEyebrow:"ЛЕГЕНДА НАЧИНАЕТСЯ",aboutIntro:"— авторский игровой проект, созданный Али.",aboutDescription:"Здесь собраны мини-игры на логику, реакцию, внимательность и кругозор. Проект развивается и будет пополняться новыми испытаниями.",socialTitle:"Мои соцсети",backHome:"← На главную"},
+  en: {play:"Play",settings:"Settings",about:"About",achievements:"Achievements",aboutEyebrow:"THE LEGEND BEGINS",aboutIntro:"— an indie game project created by Ali.",aboutDescription:"A collection of mini-games focused on logic, reaction, attention and general knowledge. The project is growing, with more challenges on the way.",socialTitle:"My social media",backHome:"← Back to home"}
+};
+const languageButtons = $("[data-lang]");
+function applyLanguage(language) {
+  const lang = I18N[language] ? language : "ru";
+  document.documentElement.lang = lang;
+  $("[data-i18n]").forEach(node => {
+    const value = I18N[lang][node.dataset.i18n];
+    if (value !== undefined) node.textContent = value;
+  });
+  languageButtons.forEach(button => {
+    const active = button.dataset.lang === lang;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  try { localStorage.setItem("ali-gg-language", lang); } catch (_) {}
+}
+languageButtons.forEach(button => button.addEventListener("click", () => applyLanguage(button.dataset.lang)));
+let savedLanguage = "ru";
+try { savedLanguage = localStorage.getItem("ali-gg-language") || "ru"; } catch (_) {}
+applyLanguage(savedLanguage);
+
 function showScreen(name) {
   const target = $("#screen-" + name);
   if (!target) return;
@@ -224,14 +249,6 @@ if (light) {
   window.addEventListener("blur", () => { light.style.opacity = ".25"; });
   window.addEventListener("focus", () => { light.style.opacity = "1"; });
 }
-const ambience = $("#ambience-toggle");
-ambience.addEventListener("click", () => {
-  const enabled = ambience.getAttribute("aria-pressed") !== "true";
-  ambience.setAttribute("aria-pressed", String(enabled));
-  ambience.querySelector("span").textContent = enabled ? "ЭФФЕКТЫ ВКЛ." : "ЭФФЕКТЫ";
-  showToast(enabled ? "Магическая атмосфера усилена." : "Дополнительные эффекты отключены.");
-});
-
 /* ROUND II: TETRIS ENGINE — mechanics adapted from the prototype */
 const T_COLS=10,T_ROWS=20,T_COLORS={I:"#69d5d0",O:"#e7bd72",T:"#b99ad6",S:"#91bd8c",Z:"#d98278",J:"#83a9c5",L:"#d9a45f"};
 const T_SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]],O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]],T:[[0,1,0],[1,1,1],[0,0,0]]};

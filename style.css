@@ -273,3 +273,23 @@ body:has(#screen-home.active) .world .cursor-light{
 .torch:after{
   box-shadow:0 0 16px #ff9b43aa,0 0 30px #ff8a2c66;
 }
+
+/* Compact RU / EN language switch */
+.language-switch{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid #dab88145;border-radius:4px;background:linear-gradient(110deg,#071b20dd,#0b292ddd);color:#8e8069;font:700 10px Manrope;letter-spacing:1px;box-shadow:inset 0 1px 0 #ffffff0a}
+.language-option{min-width:28px;padding:5px 4px;border:0;border-radius:3px;background:transparent;color:#a99779;font:800 10px Manrope;letter-spacing:1px;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s}
+.language-option:hover{color:#f3d7a5}
+.language-option.active{background:linear-gradient(135deg,#d9ad70,#f0d19a);color:#382310;box-shadow:0 1px 8px #d5a35b33}
+.social-heading{margin:23px 0 12px;padding-top:16px;border-top:1px solid #d5b07835;color:#e8c58d;font:700 14px Cinzel;letter-spacing:1px}
+.social-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.social-link{position:relative;display:flex;align-items:center;gap:9px;min-width:0;padding:12px 10px;border:1px solid #a77c4a66;border-radius:5px;background:linear-gradient(145deg,#10343aee,#071c22ee);color:#f1d8ae;text-decoration:none;transition:transform .18s,border-color .18s,background .18s}
+.social-link:hover{transform:translateY(-3px);border-color:#e4bd7d;background:linear-gradient(145deg,#17434a,#0a252b);box-shadow:0 7px 18px #0005}
+.social-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#172d32;border:1px solid #ffffff22}
+.social-icon svg{width:17px;height:17px;fill:currentColor}
+.youtube .social-icon{color:#ff7777;background:#612b2b55}
+.telegram .social-icon{color:#72c9ee;background:#16445a77}
+.tiktok .social-icon{color:#f4e8df;background:#353238}
+.social-link>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.social-link b{font:700 11px Cinzel;color:#f2d5a4}
+.social-link small{overflow:hidden;color:#a99b83;font:500 9px Manrope;text-overflow:ellipsis;white-space:nowrap}
+.social-arrow{margin-left:auto;color:#d4ad75;font-size:13px}
+@media(max-width:560px){.social-links{grid-template-columns:1fr}.social-link{padding:10px 12px}.social-icon{flex-basis:36px;width:36px;height:36px}.language-switch{gap:5px;padding:4px 6px}}
