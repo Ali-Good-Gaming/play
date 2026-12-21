@@ -242,7 +242,7 @@ body:has(#screen-tetris-game.active) .app{height:100dvh;min-height:0}
 body:has(#screen-home.active) .world{
   background:
     linear-gradient(180deg,rgba(1,8,18,.64),rgba(2,10,20,.48) 48%,rgba(1,7,15,.72)),
-    url("assets/menu-bg.jpg") center center / cover no-repeat,
+    url("assets/menu-bg.png?v=bgfix-20261221") center center / cover no-repeat,
     #030b18;
 }
 body:has(#screen-home.active) .world:before{
@@ -263,4 +263,13 @@ body:has(#screen-home.active) .world .cursor-light{
 }
 @media (hover:none){
   body:has(#screen-home.active) .world .cursor-light{opacity:0}
+}
+
+
+/* Torch visibility: approximately 50% brighter */
+.torch i{
+  filter:brightness(1.5) drop-shadow(0 0 20px #ff963d) drop-shadow(0 0 30px #ffc15b88);
+}
+.torch:after{
+  box-shadow:0 0 16px #ff9b43aa,0 0 30px #ff8a2c66;
 }
