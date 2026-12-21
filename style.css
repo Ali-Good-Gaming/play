@@ -225,3 +225,14 @@ body:has(#screen-tetris-game.active) .app{height:100dvh;min-height:0}
 @keyframes finale-ember{0%{transform:translateY(0) scale(.5);opacity:0}12%{opacity:.85}85%{opacity:.6}100%{transform:translateY(-105vh) scale(1.3);opacity:0}}
 @media(max-width:520px){.finale-screen{min-height:calc(100vh - 72px);padding:12px 8px}.finale-card{padding:20px 14px}.finale-crown{width:54px;height:54px;font-size:33px}.finale-journey{gap:5px;margin-bottom:14px}.finale-journey span{width:32px;height:32px;font-size:16px}.finale-copy{font-size:11px;line-height:1.6}.finale-copy p{margin-bottom:8px}.finale-title{margin-top:13px}.finale-thanks{margin-bottom:14px}.finale-actions{gap:7px}.finale-actions .parchment{min-width:145px;min-height:40px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.finale-card,.finale-crown,.finale-journey span,.finale-particles i{animation:none!important}}
+
+/* Adventure completion stats */
+.finale-total{max-width:430px;margin:18px auto 13px;padding:13px 16px;border:1px solid #d5ad6e88;background:linear-gradient(120deg,#1d4b4b99,#0a252cbb);box-shadow:inset 0 0 22px #e6bd7110}
+.finale-total>span{display:block;color:#c9aa76;font-size:9px;font-weight:800;letter-spacing:2px}
+.finale-total>strong{display:block;margin:4px 0;color:#ffe0a2;font:800 clamp(25px,5vw,36px) Cinzel;text-shadow:0 0 18px #e9bd6c55}
+.finale-total>small{color:#b6c8bd;font-size:10px}.finale-total>small b{color:#f5d69c}
+.finale-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:560px;margin:0 auto}
+.finale-stat{min-width:0;padding:9px 5px;border:1px solid #9c895c55;background:#071e24aa;display:flex;flex-direction:column;align-items:center;gap:3px}
+.finale-stat-number{color:#c3a16b;font-size:9px;letter-spacing:1px}.finale-stat b{color:#d8dfd1;font-size:10px;font-weight:700}.finale-stat strong{color:#f4d18e;font-size:10px;font-weight:800;text-align:center;overflow-wrap:anywhere}
+.finale-stats-note{margin:8px auto 0;color:#8da79b;font-size:9px;max-width:500px;line-height:1.5}.finale-copy p{margin-bottom:8px}
+@media(max-width:520px){.finale-total{margin:12px auto 10px;padding:10px}.finale-stats{gap:5px}.finale-stat{padding:7px 3px}.finale-stat b,.finale-stat strong{font-size:9px}.finale-stats-note{font-size:8px}}

@@ -10,6 +10,11 @@ function showScreen(name) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 let secret = 0, attempts = 0, round = 0, startedAt = 0, timerId = null, finished = false;
+let ALI_RUN={startedAt:0,endedAt:0,active:false,stats:{}};
+function beginAdventure(){ALI_RUN={startedAt:Date.now(),endedAt:0,active:true,stats:{}}}
+function recordAdventureStage(key,label,value){if(ALI_RUN.active)ALI_RUN.stats[key]={label,value}}
+function formatAdventureTime(ms){const n=Math.max(0,Math.floor(ms/1000)),h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"):String(m).padStart(2,"0")+" мин "+String(s).padStart(2,"0")+" сек"}
+function renderAdventureSummary(){const elapsed=ALI_RUN.startedAt?Date.now()-ALI_RUN.startedAt:0;ALI_RUN.endedAt=Date.now();ALI_RUN.active=false;mEl("finale-total-time").textContent=ALI_RUN.startedAt?formatAdventureTime(elapsed):"Не записывалось";const host=mEl("finale-stats");host.replaceChildren();["number","tetris","mines","flags","rebus","world"].forEach((key,i)=>{const item=ALI_RUN.stats[key];if(!item)return;const card=document.createElement("div");card.className="finale-stat";const num=document.createElement("span");num.className="finale-stat-number";num.textContent=String(i+1).padStart(2,"0");const label=document.createElement("b");label.textContent=item.label;const value=document.createElement("strong");value.textContent=item.value;card.append(num,label,value);host.appendChild(card)});mEl("finale-completed").textContent=Object.keys(ALI_RUN.stats).length+" / 6";mEl("finale-stats-note").textContent=ALI_RUN.startedAt?"Время считается от нажатия «Играть» до завершения последнего испытания.":"Этот запуск начат из тестового режима — общий результат не записывался."}
 const form = $("#guess-form"), input = $("#guess-input"), timerEl = $("#game-timer");
 const attemptEl = $("#attempt-count"), bestEl = $("#best-time"), feedback = $("#game-feedback");
 const stage = $("#number-stage"), history = $("#guess-history"), question = $("#question-mark");
@@ -108,6 +113,7 @@ function submitGuess(event) {
     history.appendChild(chip);
     feedback.textContent = "Точно в цель!";
     const elapsed = Date.now() - startedAt;
+    recordAdventureStage("number","Угадай число",attempts+" попыт. · "+formatAdventureTime(elapsed));
     timerEl.textContent = formatTime(elapsed);
     showResult(elapsed);
     return;
@@ -140,7 +146,7 @@ function openNumberGame() { showScreen("number-game"); startRound(); }
 $$("[data-screen]").forEach(button => button.addEventListener("click", event => {
   event.preventDefault();
   const name = button.dataset.screen;
-  if (name === "number-game") openNumberGame();
+  if (name === "number-game") { beginAdventure(); openNumberGame(); }
   else if (name === "tetris-game") startTetris();
   else { stopTimer(); showScreen(name); }
 }));
@@ -250,7 +256,7 @@ function tRotate(){if(!TGAME.active||TGAME.paused||TGAME.over)return;let m=TGAME
 function tLock(){TGAME.piece.matrix.forEach((r,y)=>r.forEach((v,x)=>{if(v){let yy=TGAME.piece.y+y;if(yy>=0)TGAME.grid[yy][TGAME.piece.x+x]=TGAME.piece.type}}));let cleared=0;for(let y=T_ROWS-1;y>=0;y--)if(TGAME.grid[y].every(Boolean)){TGAME.grid[y].forEach((v,x)=>tBurst(x,y,T_COLORS[v]||"#e7bd72",12));TGAME.flashes.push({y,life:1});TGAME.grid.splice(y,1);TGAME.grid.unshift(Array(T_COLS).fill(0));cleared++;y++}if(cleared){TGAME.score+=cleared*10;TGAME.floaters.push({text:"+"+(cleared*10),x:TGAME.bs*T_COLS/2,y:TGAME.bs*T_ROWS*.48,life:1.4});TAudio.clear(cleared);TGAME.shake=Math.min(8,2+cleared*2)}else TAudio.lock();tSpawn();tUI();tDraw();if(TGAME.score>=100)tEnd(true)}
 function tDrop(){if(!TGAME.active||TGAME.paused||TGAME.over)return;let distance=0;while(!tCollide(0,1)){TGAME.piece.y++;distance++}TGAME.shake=Math.max(TGAME.shake,Math.min(7,2+distance*.18));TAudio.drop();tLock()}
 
-function tEnd(won){if(TGAME.over)return;TGAME.over=true;TAudio.over();TGAME.active=false;if(TGAME.gravityTimer){clearInterval(TGAME.gravityTimer);TGAME.gravityTimer=null}cancelAnimationFrame(TGAME.raf);let elapsed=Date.now()-TGAME.started;tc("tetris-end-title").textContent=won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"ИГРА ОКОНЧЕНА";tc("tetris-end-copy").textContent=won?"Ты набрал 100 очков и открыл путь к следующему испытанию.":"Башня фигур достигла вершины. Попробуй ещё раз.";tc("tetris-end-time").textContent=tFormat(elapsed)+" · "+TGAME.score+" очков";tc("tetris-next").hidden=!won;tc("tetris-retry").textContent=won?"Повторить раунд":"Попробовать снова";tc("tetris-end").classList.add("open");}
+function tEnd(won){if(TGAME.over)return;if(won)recordAdventureStage("tetris","Тетрис",TGAME.score+" очков · "+formatAdventureTime(Date.now()-TGAME.started));TGAME.over=true;TAudio.over();TGAME.active=false;if(TGAME.gravityTimer){clearInterval(TGAME.gravityTimer);TGAME.gravityTimer=null}cancelAnimationFrame(TGAME.raf);let elapsed=Date.now()-TGAME.started;tc("tetris-end-title").textContent=won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"ИГРА ОКОНЧЕНА";tc("tetris-end-copy").textContent=won?"Ты набрал 100 очков и открыл путь к следующему испытанию.":"Башня фигур достигла вершины. Попробуй ещё раз.";tc("tetris-end-time").textContent=tFormat(elapsed)+" · "+TGAME.score+" очков";tc("tetris-next").hidden=!won;tc("tetris-retry").textContent=won?"Повторить раунд":"Попробовать снова";tc("tetris-end").classList.add("open");}
 function tGravity(){if(!TGAME.active||TGAME.paused||TGAME.over)return;if(tCollide(0,1))tLock();else{TGAME.piece.y++;tDraw();tUI()}}
 function tLoop(now){if(!TGAME.active)return;if(!TGAME.paused&&!TGAME.over){if(!TGAME.lastDrop)TGAME.lastDrop=now;if(now-TGAME.lastDrop>=650){TGAME.lastDrop+=650;tGravity();if(!TGAME.active)return}if(TGAME.shake>.2){TGAME.shake*=.84;tc("tetris-shell").style.transform="translate("+((Math.random()-.5)*TGAME.shake)+"px,"+((Math.random()-.5)*TGAME.shake)+"px)"}else{TGAME.shake=0;tc("tetris-shell").style.transform=""}TGAME.particles=TGAME.particles.filter(p=>p.life>.035);TGAME.particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.vx*=.99;p.life-=.022});TGAME.flashes.forEach(f=>f.life-=.055);TGAME.floaters=TGAME.floaters.filter(f=>f.life>0);TGAME.floaters.forEach(f=>{f.y-=.8;f.life-=.018});tDraw(now);const fx=tctx;TGAME.particles.forEach(p=>{fx.save();fx.globalAlpha=Math.max(0,p.life);fx.fillStyle=p.color;fx.shadowColor=p.color;fx.shadowBlur=9;fx.beginPath();fx.arc(p.x,p.y,p.size,0,Math.PI*2);fx.fill();fx.restore()});TGAME.floaters.forEach(f=>{fx.save();fx.globalAlpha=Math.min(1,f.life);fx.font="bold 24px Cinzel";fx.textAlign="center";fx.lineWidth=3;fx.strokeStyle="#062027";fx.strokeText(f.text,f.x,f.y);fx.fillStyle="#ffe0a2";fx.shadowColor="#e9b86c";fx.shadowBlur=12;fx.fillText(f.text,f.x,f.y);fx.restore()});tc("tetris-timer").textContent=tFormat(Date.now()-TGAME.started)}TGAME.raf=requestAnimationFrame(tLoop)}
 function startTetris(){stopTimer();finished=true;if(TGAME.gravityTimer){clearInterval(TGAME.gravityTimer);TGAME.gravityTimer=null}showScreen("tetris-game");Object.keys(TINPUT.timers).forEach(k=>TINPUT.clear(k));Object.assign(TGAME,{active:true,paused:false,over:false,grid:Array.from({length:T_ROWS},()=>Array(T_COLS).fill(0)),bag:[],piece:null,next:tBag(),score:0,started:Date.now(),lastDrop:0,particles:[],floaters:[],flashes:[],shake:0});tc("tetris-shell").style.transform="";tc("tetris-pause").classList.remove("open");tc("tetris-end").classList.remove("open");tSpawn();tResize();tUI();TGAME.lastDrop=0;cancelAnimationFrame(TGAME.raf);TGAME.raf=requestAnimationFrame(tLoop)}
@@ -320,7 +326,7 @@ function minesFlag(cell){
   cell.flag=!cell.flag;MINES.flags+=cell.flag?1:-1;cell.el.classList.toggle("flagged",cell.flag);cell.el.classList.remove("mine-flag-pop");if(cell.flag){void cell.el.offsetWidth;cell.el.classList.add("mine-flag-pop")}cell.el.textContent=cell.flag?"🚩":"";cell.el.setAttribute("aria-label",cell.flag?"Флажок":"Закрытая клетка");minesHud();
 }
 function minesFinish(won){
-  if(!MINES.active)return;MINES.active=false;MINES.won=won;minesStop();if(MINES.startedAt)MINES.seconds=Math.floor((Date.now()-MINES.startedAt)/1000);minesHud();
+  if(!MINES.active)return;if(won)recordAdventureStage("mines","Сапёр",minesTime());MINES.active=false;MINES.won=won;minesStop();if(MINES.startedAt)MINES.seconds=Math.floor((Date.now()-MINES.startedAt)/1000);minesHud();
   let revealIndex=0;
   for(const row of MINES.cells)for(const cell of row){
     if(cell.mine){cell.el.classList.add("open","mine-revealed","mine-reveal-stagger");cell.el.classList.remove("flagged");cell.el.style.animationDelay=(revealIndex*22)+"ms";cell.el.textContent="✹";cell.el.setAttribute("aria-label","Мина");revealIndex++}
@@ -499,7 +505,7 @@ function flagAnswer(selected,button,correct){
   FLAGROUND.nextTimer=setTimeout(()=>{FLAGROUND.index++;flagRender()},850);
 }
 function flagFinish(){
-  FLAGROUND.active=false;FLAGROUND.won=FLAGROUND.score>=7;
+  FLAGROUND.active=false;FLAGROUND.won=FLAGROUND.score>=7;if(FLAGROUND.won)recordAdventureStage("flags","Угадай флаг",FLAGROUND.score+" / "+FLAGROUND.total+" · "+flagElapsed());
   mEl("flags-progress-fill").style.width="100%";mEl("flags-progress-text").textContent=FLAGROUND.total+" / "+FLAGROUND.total;mEl("flags-time").textContent=flagElapsed();
   mEl("flags-result-symbol").textContent=FLAGROUND.won?"✦":"⚑";
   mEl("flags-result-title").textContent=FLAGROUND.won?"ИСПЫТАНИЕ ПРОЙДЕНО!":"РАУНД НЕ ПРОЙДЕН";
@@ -557,7 +563,7 @@ function rebusCheck(e){
 }
 function rebusHint(){if(!REBUSROUND.active||REBUSROUND.hintUsed)return;REBUSROUND.hintUsed=true;mEl("rebus-hint").textContent=REBUSROUND.queue[REBUSROUND.index].hint;mEl("rebus-hint-button").disabled=true;mEl("rebus-hint-status").textContent="Подсказка использована"}
 function rebusFinish(){
- REBUSROUND.active=false;REBUSROUND.won=true;if(REBUSROUND.timer){clearInterval(REBUSROUND.timer);REBUSROUND.timer=null}
+ recordAdventureStage("rebus","Ребусы","8 / 8 · "+rebusTime());REBUSROUND.active=false;REBUSROUND.won=true;if(REBUSROUND.timer){clearInterval(REBUSROUND.timer);REBUSROUND.timer=null}
  const elapsed=rebusTime();mEl("rebus-time").textContent=elapsed;mEl("rebus-progress").textContent="8 / 8";mEl("rebus-progress-fill").style.width="100%";mEl("rebus-result-symbol").textContent="✦";mEl("rebus-result-title").textContent="ИСПЫТАНИЕ ПРОЙДЕНО!";mEl("rebus-result-copy").textContent="Все восемь ребусов разгаданы. Путь к последнему испытанию открыт.";mEl("rebus-result-time").textContent=elapsed;mEl("rebus-result").classList.add("open");
 }
 function rebusNext(){if(!REBUSROUND.won)return;worldStart()}
@@ -627,6 +633,7 @@ function worldGuess(country,button){
 }
 function worldFinish(correct,timeout){
   if(WORLDROUND.done)return;
+  recordAdventureStage("world","Где это?",(correct?"Верно":"Не угадано")+" · "+(60-WORLDROUND.seconds)+" сек");
   WORLDROUND.done=true;worldStop();
   mEl("world-result-symbol").textContent=correct?"✦":"⌖";
   mEl("world-result-title").textContent=correct?"Страна угадана!":"Локация раскрыта";
@@ -642,8 +649,8 @@ function worldExit(){
   showScreen("home");
 }
 mEl("world-retry").addEventListener("click",worldStart);
-mEl("world-finale").addEventListener("click",()=>showScreen("finale"));
-mEl("finale-replay").addEventListener("click",startRound);
+mEl("world-finale").addEventListener("click",()=>{renderAdventureSummary();showScreen("finale")});
+mEl("finale-replay").addEventListener("click",()=>{beginAdventure();startRound()});
 mEl("finale-home").addEventListener("click",()=>showScreen("home"));
 mEl("world-home").addEventListener("click",worldExit);
 mEl("world-quit").addEventListener("click",worldExit);
