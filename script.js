@@ -11,6 +11,28 @@ const DIFFICULTY = {
 let currentDifficultyKey="easy";
 try { const savedDifficulty=localStorage.getItem("ali-gg-difficulty"); if(savedDifficulty&&DIFFICULTY[savedDifficulty])currentDifficultyKey=savedDifficulty; } catch(_){}
 function difficultySettings(){return DIFFICULTY[currentDifficultyKey]||DIFFICULTY.easy}
+
+/* Difficulty controls use early delegated handling so the choice remains clickable
+   even if another optional interface handler fails later during initialization. */
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-level]");
+  if (!button) return;
+  const level = button.dataset.level;
+  if (!DIFFICULTY[level]) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  currentDifficultyKey = level;
+  try { localStorage.setItem("ali-gg-difficulty", level); } catch (_) {}
+  applyDifficultySelection();
+  if (typeof refreshBest === "function") refreshBest();
+  const names = { easy: "Путник", normal: "Искатель", hard: "Хранитель" };
+  const toastNode = document.getElementById("toast");
+  if (toastNode) {
+    toastNode.textContent = "Уровень «" + names[level] + "» выбран";
+    toastNode.classList.add("show");
+    window.setTimeout(() => toastNode.classList.remove("show"), 2200);
+  }
+}, true);
 function applyDifficultySelection(){
   const cfg=difficultySettings();
   $$("[data-level]").forEach(button=>{
@@ -235,14 +257,7 @@ document.addEventListener("keydown", event => {
 const toast = $("#toast");
 let toastTimer;
 function showToast(message) { toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2300); }
-$$("[data-level]").forEach(button=>button.addEventListener("click",()=>{
-  const level=button.dataset.level;if(!DIFFICULTY[level])return;
-  currentDifficultyKey=level;
-  try{localStorage.setItem("ali-gg-difficulty",level)}catch(_){}
-  applyDifficultySelection();refreshBest();
-  const names={easy:"Лёгкая",normal:"Средняя",hard:"Высокая"};
-  showToast(names[level]+" сложность выбрана. Новые параметры применятся в следующем испытании.");
-}));
+// Difficulty selection is handled by the early delegated listener above.
 function load(key, fallback) { try { const value = localStorage.getItem(key); return value === null ? fallback : value === "true"; } catch (_) { return fallback; } }
 function save(key, value) { try { localStorage.setItem(key, String(value)); } catch (_) {} }
 const particles = $("#particles-setting"), motion = $("#motion-setting");

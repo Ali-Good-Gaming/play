@@ -340,3 +340,27 @@ body:has(#screen-home.active) .world .cursor-light{
 @media(max-width:390px){
   .topbar .brand-mark{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;flex-basis:42px!important}
 }
+
+
+/* Clear, button-like difficulty selection states */
+.level-settings .level-list{gap:10px}
+.level-settings .level-card{
+  position:relative;min-height:76px;width:100%;border:1px solid #6f806f;
+  border-radius:8px;background:linear-gradient(110deg,#0a252bfa,#102f34f5);
+  cursor:pointer;text-align:left;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s;
+}
+.level-settings .level-card:hover{border-color:#d4ad75;transform:translateY(-1px);box-shadow:0 6px 18px #0007}
+.level-settings .level-card.selected{
+  border:2px solid #f0c77f;background:linear-gradient(110deg,#214b43,#183b3b);
+  box-shadow:0 0 0 2px #dca85a35,0 0 24px #dca85a44,inset 0 0 22px #dca85a18;
+}
+.level-settings .level-card.selected:before{
+  content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;
+  border-radius:0 4px 4px 0;background:#f0c77f;box-shadow:0 0 12px #f0c77f;
+}
+.level-settings .level-card>strong{font-size:27px}
+.level-settings .level-card.selected>strong{color:#ffe0a2;text-shadow:0 0 12px #e6b96d88}
+.level-settings .level-card i{min-width:84px;text-align:center;padding:7px 9px;border:1px solid #9a754866;border-radius:20px;background:#071b20;color:#b9a17c;font-style:normal}
+.level-settings .level-card.selected i{border-color:#f0c77f;background:#f0c77f;color:#17251f;box-shadow:0 0 14px #f0c77f55}
+.level-settings .level-card .level-status{font:800 9px Manrope;letter-spacing:.7px}
+.level-settings .level-card:focus-visible{outline:2px solid #ffe0a2;outline-offset:3px}
