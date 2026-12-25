@@ -2,7 +2,7 @@
 "use strict";
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const screens = $(".screen");
+const screens = $$(".screen");
 const DIFFICULTY = {
   easy:{numberMax:100,tetrisGoal:100,mines:10,flagTarget:7,rebusCount:4,worldSeconds:60},
   normal:{numberMax:500,tetrisGoal:200,mines:15,flagTarget:8,rebusCount:6,worldSeconds:45},
@@ -13,7 +13,7 @@ try { const savedDifficulty=localStorage.getItem("ali-gg-difficulty"); if(savedD
 function difficultySettings(){return DIFFICULTY[currentDifficultyKey]||DIFFICULTY.easy}
 function applyDifficultySelection(){
   const cfg=difficultySettings();
-  $("[data-level]").forEach(button=>{
+  $$("[data-level]").forEach(button=>{
     const active=button.dataset.level===currentDifficultyKey;
     button.classList.toggle("selected",active);
     const status=button.querySelector("i");
@@ -41,7 +41,7 @@ const languageButtons = $$("[data-lang]");
 function applyLanguage(language) {
   const lang = I18N[language] ? language : "ru";
   document.documentElement.lang = lang;
-  $$("[data-i18n]").forEach(node => {
+  $$$("[data-i18n]").forEach(node => {
     const value = I18N[lang][node.dataset.i18n];
     if (value !== undefined) node.textContent = value;
   });
@@ -102,7 +102,7 @@ function startRound() {
   stage.classList.remove("won", "hint-high", "hint-low", "shake");
   const oldOverlay = $("#result-overlay");
   if (oldOverlay) oldOverlay.remove();
-  $$(".confetti").forEach(piece => piece.remove());
+  $$$(".confetti").forEach(piece => piece.remove());
   input.value = "";
   input.max = String(difficultySettings().numberMax);
   input.disabled = false;
@@ -199,7 +199,7 @@ $("#give-up").addEventListener("click", () => {
   showScreen("home");
 });
 function openNumberGame() { showScreen("number-game"); startRound(); }
-$$("[data-screen]").forEach(button => button.addEventListener("click", event => {
+$$$("[data-screen]").forEach(button => button.addEventListener("click", event => {
   event.preventDefault();
   const name = button.dataset.screen;
   if (name === "number-game") { beginAdventure(); openNumberGame(); }
@@ -208,7 +208,7 @@ $$("[data-screen]").forEach(button => button.addEventListener("click", event => 
 }));
 const gameNames = { number: "Угадай число", tetris: "Тетрис", mines: "Сапёр", flags: "Угадай флаг", puzzle: "Ребусы", world: "Где это?" };
 const modal = $("#notice-modal"), modalText = $("#notice-text");
-$$("[data-game]").forEach(button => button.addEventListener("click", () => {
+$$$("[data-game]").forEach(button => button.addEventListener("click", () => {
   if (button.dataset.game === "number") { openNumberGame(); return; }
   if (button.dataset.game === "tetris") { startTetris(); return; }
   if (button.dataset.game === "world") { worldStart(); return; }
@@ -233,7 +233,7 @@ document.addEventListener("keydown", event => {
 const toast = $("#toast");
 let toastTimer;
 function showToast(message) { toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2300); }
-$("[data-level]").forEach(button=>button.addEventListener("click",()=>{
+$$("[data-level]").forEach(button=>button.addEventListener("click",()=>{
   const level=button.dataset.level;if(!DIFFICULTY[level])return;
   currentDifficultyKey=level;
   try{localStorage.setItem("ali-gg-difficulty",level)}catch(_){}
