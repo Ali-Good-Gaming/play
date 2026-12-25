@@ -241,14 +241,14 @@ body:has(#screen-tetris-game.active) .app{height:100dvh;min-height:0}
 /* HOME MENU — MYSTERIOUS EXPLORABLE BACKDROP */
 body:has(#screen-home.active) .world{
   background:
-    linear-gradient(180deg,rgba(1,8,18,.64),rgba(2,10,20,.48) 48%,rgba(1,7,15,.72)),
+    linear-gradient(180deg,rgba(1,8,18,.34),rgba(2,10,20,.25) 48%,rgba(1,7,15,.48)),
     url("assets/menu-bg.png?v=bgfix-20261221") center center / cover no-repeat,
     #030b18;
 }
 body:has(#screen-home.active) .world:before{
   background:
-    radial-gradient(ellipse at center,transparent 15%,rgba(1,5,14,.22) 68%,rgba(0,3,10,.72) 100%),
-    linear-gradient(0deg,rgba(0,4,12,.55),transparent 42%,rgba(0,4,12,.25));
+    radial-gradient(ellipse at center,transparent 18%,rgba(1,5,14,.12) 68%,rgba(0,3,10,.42) 100%),
+    linear-gradient(0deg,rgba(0,4,12,.32),transparent 42%,rgba(0,4,12,.14));
 }
 body:has(#screen-home.active) .world > .mist,
 body:has(#screen-home.active) .world > .canopy,
@@ -258,7 +258,9 @@ body:has(#screen-home.active) .world > .torch,
 body:has(#screen-home.active) .world > .ground{display:none}
 body:has(#screen-home.active) .world .cursor-light{
   opacity:1;
-  background:radial-gradient(circle 230px at var(--light-x,50%) var(--light-y,50%),rgba(255,221,164,.28) 0%,rgba(255,190,115,.14) 28%,rgba(255,160,90,.055) 52%,transparent 76%);
+  background:
+    radial-gradient(circle 255px at var(--light-x,50%) var(--light-y,50%),rgba(255,238,195,.52) 0%,rgba(255,211,150,.30) 25%,rgba(255,177,105,.14) 49%,rgba(255,155,82,.045) 68%,transparent 80%),
+    radial-gradient(ellipse 390px 290px at var(--light-x,50%) var(--light-y,50%),rgba(255,190,115,.16),transparent 76%);
   mix-blend-mode:screen;
 }
 @media (hover:none){
@@ -266,12 +268,12 @@ body:has(#screen-home.active) .world .cursor-light{
 }
 
 
-/* Torch visibility: approximately 50% brighter */
+/* Brighter warm torch flame and stronger light spill */
 .torch i{
-  filter:brightness(1.5) drop-shadow(0 0 20px #ff963d) drop-shadow(0 0 30px #ffc15b88);
+  filter:brightness(2.0) drop-shadow(0 0 24px #ff963d) drop-shadow(0 0 42px #ffc15bcc) drop-shadow(0 0 64px #ff8a2c66);
 }
 .torch:after{
-  box-shadow:0 0 16px #ff9b43aa,0 0 30px #ff8a2c66;
+  box-shadow:0 0 20px #ff9b43cc,0 0 42px #ff8a2c99,0 0 68px #ffb34d55;
 }
 
 /* Compact RU / EN language switch */
