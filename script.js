@@ -41,7 +41,7 @@ const languageButtons = $$("[data-lang]");
 function applyLanguage(language) {
   const lang = I18N[language] ? language : "ru";
   document.documentElement.lang = lang;
-  $$$("[data-i18n]").forEach(node => {
+  $$("[data-i18n]").forEach(node => {
     const value = I18N[lang][node.dataset.i18n];
     if (value !== undefined) node.textContent = value;
   });
@@ -102,7 +102,7 @@ function startRound() {
   stage.classList.remove("won", "hint-high", "hint-low", "shake");
   const oldOverlay = $("#result-overlay");
   if (oldOverlay) oldOverlay.remove();
-  $$$(".confetti").forEach(piece => piece.remove());
+  $$(".confetti").forEach(piece => piece.remove());
   input.value = "";
   input.max = String(difficultySettings().numberMax);
   input.disabled = false;
@@ -199,22 +199,24 @@ $("#give-up").addEventListener("click", () => {
   showScreen("home");
 });
 function openNumberGame() { showScreen("number-game"); startRound(); }
-$$$("[data-screen]").forEach(button => button.addEventListener("click", event => {
+$$("[data-screen]").forEach(button => button.addEventListener("click", event => {
   event.preventDefault();
   const name = button.dataset.screen;
   if (name === "number-game") { beginAdventure(); openNumberGame(); }
   else if (name === "tetris-game") startTetris();
   else { stopTimer(); showScreen(name); }
 }));
-const gameNames = { number: "Угадай число", tetris: "Тетрис", mines: "Сапёр", flags: "Угадай флаг", puzzle: "Ребусы", world: "Где это?" };
-const modal = $("#notice-modal"), modalText = $("#notice-text");
-$$$("[data-game]").forEach(button => button.addEventListener("click", () => {
-  if (button.dataset.game === "number") { openNumberGame(); return; }
-  if (button.dataset.game === "tetris") { startTetris(); return; }
-  if (button.dataset.game === "world") { worldStart(); return; }
-  modalText.textContent = "Испытание «" + gameNames[button.dataset.game] + "» появится в следующем обновлении.";
-  modal.classList.add("open");
-  modal.setAttribute("aria-hidden", "false");
+const gameLaunchers = {
+  number: () => { beginAdventure(); openNumberGame(); },
+  tetris: () => startTetris(),
+  mines: () => minesStart(),
+  flags: () => flagStart(),
+  puzzle: () => rebusStart(),
+  world: () => worldStart()
+};
+$$("[data-game]").forEach(button => button.addEventListener("click", () => {
+  const launch = gameLaunchers[button.dataset.game];
+  if (launch) launch();
 }));
 function closeModal() { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
 $("#modal-close").addEventListener("click", closeModal);
