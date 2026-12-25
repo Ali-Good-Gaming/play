@@ -295,3 +295,29 @@ body:has(#screen-home.active) .world .cursor-light{
 .social-link small{overflow:hidden;color:#a99b83;font:500 9px Manrope;text-overflow:ellipsis;white-space:nowrap}
 .social-arrow{margin-left:auto;color:#d4ad75;font-size:13px}
 @media(max-width:560px){.social-links{grid-template-columns:1fr}.social-link{padding:10px 12px}.social-icon{flex-basis:36px;width:36px;height:36px}.language-switch{gap:5px;padding:4px 6px}}
+
+
+/* ALI-GG custom avatar */
+.brand-mark{
+  width:46px;
+  height:46px;
+  flex:0 0 46px;
+  display:block;
+  overflow:hidden;
+  transform:none;
+  border:2px solid #e4bd7d;
+  border-radius:50%;
+  background:#21104b;
+  box-shadow:0 0 0 2px #4c2b72,0 0 13px #d8a85b88,0 0 25px #9b61d866,inset 0 0 8px #fff5;
+}
+.brand-mark img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  border-radius:50%;
+}
+@media(max-width:390px){
+  .brand-mark{width:42px;height:42px;flex-basis:42px}
+}
