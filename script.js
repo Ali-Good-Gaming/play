@@ -2,7 +2,36 @@
 "use strict";
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const screens = $$(".screen");
+const screens = $(".screen");
+const DIFFICULTY = {
+  easy:{numberMax:100,tetrisGoal:100,mines:10,flagTarget:7,rebusCount:4,worldSeconds:60},
+  normal:{numberMax:500,tetrisGoal:200,mines:15,flagTarget:8,rebusCount:6,worldSeconds:45},
+  hard:{numberMax:1000,tetrisGoal:300,mines:20,flagTarget:9,rebusCount:8,worldSeconds:30}
+};
+let currentDifficultyKey="easy";
+try { const savedDifficulty=localStorage.getItem("ali-gg-difficulty"); if(savedDifficulty&&DIFFICULTY[savedDifficulty])currentDifficultyKey=savedDifficulty; } catch(_){}
+function difficultySettings(){return DIFFICULTY[currentDifficultyKey]||DIFFICULTY.easy}
+function applyDifficultySelection(){
+  const cfg=difficultySettings();
+  $("[data-level]").forEach(button=>{
+    const active=button.dataset.level===currentDifficultyKey;
+    button.classList.toggle("selected",active);
+    const status=button.querySelector("i");
+    if(status)status.textContent=active?"ВЫБРАНО":"ВЫБРАТЬ";
+    button.setAttribute("aria-pressed",String(active));
+  });
+  const labels={
+    "number-difficulty-note":"ЛОГИКА · 0–"+cfg.numberMax,
+    "tetris-difficulty-note":"РЕАКЦИЯ · "+cfg.tetrisGoal+" ОЧКОВ",
+    "mines-difficulty-note":"МИНЫ · "+cfg.mines+" ШТ.",
+    "flags-difficulty-note":"ЭРУДИЦИЯ · "+cfg.flagTarget+"/10",
+    "rebus-difficulty-note":"СМЕКАЛКА · "+cfg.rebusCount+" ЗАДАНИЯ",
+    "world-difficulty-note":"ГЕОГРАФИЯ · "+cfg.worldSeconds+" СЕК."
+  };
+  Object.keys(labels).forEach(id=>{const node=document.getElementById(id);if(node)node.textContent=labels[id]});
+  const numberRange=document.getElementById("number-range-note");if(numberRange)numberRange.textContent="Найди загаданное число от 0 до "+cfg.numberMax+" за минимальное время.";
+  const tetrisGoal=document.getElementById("tetris-goal-note");if(tetrisGoal)tetrisGoal.textContent=cfg.tetrisGoal+" очков";
+}
 // Lightweight RU/EN layer: add data-i18n keys as the interface is translated.
 const I18N = {
   ru: {play:"Играть",settings:"Настройки",about:"Об авторе",achievements:"Достижения",aboutEyebrow:"ЛЕГЕНДА НАЧИНАЕТСЯ",aboutIntro:"— авторский игровой проект, созданный Али.",aboutDescription:"Здесь собраны мини-игры на логику, реакцию, внимательность и кругозор. Проект развивается и будет пополняться новыми испытаниями.",socialTitle:"Мои соцсети",backHome:"← На главную"},
@@ -27,6 +56,7 @@ languageButtons.forEach(button => button.addEventListener("click", () => applyLa
 let savedLanguage = "ru";
 try { savedLanguage = localStorage.getItem("ali-gg-language") || "ru"; } catch (_) {}
 applyLanguage(savedLanguage);
+applyDifficultySelection();
 
 function showScreen(name) {
   const target = $("#screen-" + name);
