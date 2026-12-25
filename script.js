@@ -2,7 +2,77 @@
 "use strict";
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const screens = $$(".screen");
+const screens = $(".screen");
+
+/* Developer test panel is installed before the rest of the app initializes. */
+(function installEarlyDevPanel(){
+  const style=document.createElement("style");
+  style.textContent=`
+    .dev-panel{position:fixed;inset:0;z-index:10000;display:none;place-items:center;padding:20px;background:#020b10dd;backdrop-filter:blur(12px)}
+    .dev-panel.open{display:grid}
+    .dev-panel-card{width:min(440px,100%);max-height:85vh;overflow:auto;padding:24px;border:1px solid #b88d55;border-radius:18px;background:linear-gradient(145deg,#102d32,#06171d);box-shadow:0 20px 80px #000b}
+    .dev-panel h2{margin:0 0 8px;color:#f0cc91;font:700 22px Cinzel,serif;text-align:center}
+    .dev-panel p{margin:0 0 18px;color:#b9c9c4;font-size:12px;text-align:center}
+    .dev-panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .dev-panel button{min-height:44px;border:1px solid #8e754e;border-radius:9px;background:#173c42;color:#f4e5c9;font:600 13px Manrope,sans-serif;cursor:pointer}
+    .dev-panel .dev-close{display:block;width:100%;margin-top:14px;background:#382b20}
+    .dev-panel small{display:block;margin-top:12px;color:#8da49e;text-align:center}
+    #dev-panel-open{display:block;margin:0 auto 12px}
+  `;
+  document.head.appendChild(style);
+  const panel=document.createElement("div");
+  panel.className="dev-panel";
+  panel.innerHTML='<div class="dev-panel-card" role="dialog" aria-modal="true" aria-label="Тестирование игр"><h2>ТЕСТОВЫЙ РЕЖИМ</h2><p>Запуск любой игры напрямую — без предыдущих испытаний.</p><div class="dev-panel-grid"><button type="button" data-test-game="number">1 · Угадай число</button><button type="button" data-test-game="tetris">2 · Тетрис</button><button type="button" data-test-game="mines">3 · Сапёр</button><button type="button" data-test-game="flags">4 · Угадай флаг</button><button type="button" data-test-game="rebus">5 · Ребус</button><button type="button" data-test-game="world">6 · География</button></div><button class="dev-close" type="button">Закрыть</button><small>Временная панель разработчика</small><div class="dev-test-status" role="status" style="display:none;margin-top:12px;padding:10px;border:1px solid #9a604b;border-radius:8px;color:#ffd2bd;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere"></div></div>';
+  document.body.appendChild(panel);
+  const open=()=>panel.classList.add("open");
+  const close=()=>panel.classList.remove("open");
+  document.addEventListener("click",event=>{
+    if(event.target.closest("#dev-panel-open")){event.preventDefault();open();return;}
+    if(event.target.closest(".brand")){
+      window.__aliDevTaps=(window.__aliDevTaps||0)+1;
+      clearTimeout(window.__aliDevTapTimer);
+      window.__aliDevTapTimer=setTimeout(()=>{window.__aliDevTaps=0},4000);
+      if(window.__aliDevTaps>=3){window.__aliDevTaps=0;open();}
+    }
+  },true);
+  document.addEventListener("keydown",event=>{
+    if(event.altKey&&event.shiftKey&&event.code==="KeyT"){event.preventDefault();open();}
+    if(event.key==="Escape"&&panel.classList.contains("open"))close();
+  });
+  panel.querySelector(".dev-close").addEventListener("click",close);
+  panel.addEventListener("click",event=>{if(event.target===panel)close()});
+  panel.querySelectorAll("[data-test-game]").forEach(button=>button.addEventListener("click",()=>{
+    const game=button.dataset.testGame;
+    const target={number:"number-game",tetris:"tetris-game",mines:"mines-game",flags:"flags-game",rebus:"rebus-game",world:"world-game"}[game];
+    const status=panel.querySelector(".dev-test-status");
+    status.style.display="none";
+    try{
+      close();
+      if(typeof stopTimer==="function")stopTimer();
+      if(typeof tPause==="function"&&document.getElementById("screen-tetris-game")?.classList.contains("active"))tPause();
+      showScreen(target);
+      window.setTimeout(()=>{
+        try{
+          if(game==="number")openNumberGame();
+          else if(game==="tetris")startTetris();
+          else if(game==="mines")minesStart();
+          else if(game==="flags")flagStart();
+          else if(game==="rebus")rebusStart();
+          else if(game==="world")worldStart();
+        }catch(error){
+          console.error("ALI-GG test initialization:",game,error);
+          status.textContent="Ошибка запуска («"+game+"»):\n"+(error?.stack||error);
+          status.style.display="block";open();
+        }
+      },50);
+    }catch(error){
+      console.error("ALI-GG test navigation:",error);
+      status.textContent="Ошибка перехода: "+(error?.stack||error);
+      status.style.display="block";open();
+    }
+  }));
+})();
+
 const DIFFICULTY = {
   easy:{numberMax:100,tetrisGoal:100,mines:10,flagTarget:7,rebusCount:4,worldSeconds:60},
   normal:{numberMax:500,tetrisGoal:200,mines:15,flagTarget:8,rebusCount:6,worldSeconds:45},
@@ -719,96 +789,7 @@ mEl("finale-home").addEventListener("click",()=>showScreen("home"));
 mEl("world-home").addEventListener("click",worldExit);
 mEl("world-quit").addEventListener("click",worldExit);
 
-/* TEMPORARY DEVELOPER PANEL: open by clicking the ALI-GG logo five times. */
-(function installDevPanel(){
-  const brand=$(".brand");
-  if(!brand)return;
-  let taps=0,tapReset=null;
-  const style=document.createElement("style");
-  style.textContent=`
-    .dev-panel{position:fixed;inset:0;z-index:10000;display:none;place-items:center;padding:20px;background:#020b10dd;backdrop-filter:blur(12px)}
-    .dev-panel.open{display:grid}
-    .dev-panel-card{width:min(440px,100%);max-height:85vh;overflow:auto;padding:24px;border:1px solid #b88d55;border-radius:18px;background:linear-gradient(145deg,#102d32,#06171d);box-shadow:0 20px 80px #000b}
-    .dev-panel h2{margin:0 0 8px;color:#f0cc91;font:700 22px Cinzel,serif;text-align:center}
-    .dev-panel p{margin:0 0 18px;color:#b9c9c4;font-size:12px;text-align:center}
-    .dev-panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-    .dev-panel button{min-height:44px;border:1px solid #8e754e;border-radius:9px;background:#173c42;color:#f4e5c9;font:600 13px Manrope,sans-serif;cursor:pointer}
-    .dev-panel button:disabled{opacity:.35;cursor:not-allowed}
-    .dev-panel .dev-close{display:block;width:100%;margin-top:14px;background:#382b20}
-    .dev-panel small{display:block;margin-top:12px;color:#8da49e;text-align:center}
-  `;
-  document.head.appendChild(style);
-  const panel=document.createElement("div");
-  panel.className="dev-panel";
-  panel.innerHTML='<div class="dev-panel-card" role="dialog" aria-modal="true" aria-label="Тестирование игр"><h2>ТЕСТОВЫЙ РЕЖИМ</h2><p>Запуск любой игры напрямую — без предыдущих испытаний.</p><div class="dev-panel-grid"><button data-test-game="number">1 · Угадай число</button><button data-test-game="tetris">2 · Тетрис</button><button data-test-game="mines">3 · Сапёр</button><button data-test-game="flags">4 · Угадай флаг</button><button data-test-game="rebus">5 · Ребус</button><button data-test-game="world">6 · География</button></div><button class="dev-close" type="button">Закрыть</button><small>Временная панель разработчика</small></div>';
-  document.body.appendChild(panel);
-  const open=()=>panel.classList.add("open");
-  const close=()=>panel.classList.remove("open");
-  brand.addEventListener("click",()=>{
-    taps++;
-    if(tapReset)clearTimeout(tapReset);
-    tapReset=setTimeout(()=>{taps=0},3500);
-    if(taps>=5){taps=0;open()}
-  });
-  panel.querySelector(".dev-close").addEventListener("click",close);
-  // Keyboard fallback: Option/Alt + Shift + T opens the private test panel.
-  document.addEventListener("keydown",event=>{
-    if(event.altKey&&event.shiftKey&&event.code==="KeyT"){
-      event.preventDefault();
-      open();
-    }
-  });
-
-  panel.addEventListener("click",e=>{if(e.target===panel)close()});
-  const testStatus=document.createElement("div");
-  testStatus.className="dev-test-status";
-  testStatus.style.cssText="display:none;margin-top:12px;padding:10px;border:1px solid #9a604b;border-radius:8px;color:#ffd2bd;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere";
-  panel.querySelector(".dev-panel-card").appendChild(testStatus);
-  panel.querySelectorAll("[data-test-game]").forEach(button=>{
-    button.type="button";
-    button.addEventListener("click",event=>{
-      event.preventDefault();
-      event.stopPropagation();
-      const game=button.dataset.testGame;
-      const target={number:"number-game",tetris:"tetris-game",mines:"mines-game",flags:"flags-game",rebus:"rebus-game",world:"world-game"}[game];
-      if(!target)return;
-      testStatus.style.display="none";
-      close();
-      // Stop every previously running game before changing screens.
-      try{
-        if(timerId){clearInterval(timerId);timerId=null}
-        if(TGAME.gravityTimer){clearInterval(TGAME.gravityTimer);TGAME.gravityTimer=null}
-        if(TGAME.raf)cancelAnimationFrame(TGAME.raf);
-        Object.keys(TINPUT.timers).forEach(key=>TINPUT.clear(key));
-        if(MINES.timer||MINES.holdTimer)minesStop();
-        // The selected game's own start function resets its private timers.
-        showScreen(target);
-      }catch(error){
-        console.error("ALI-GG test navigation:",error);
-        testStatus.textContent="Ошибка перехода: "+(error?.stack||error);
-        testStatus.style.display="block";open();return;
-      }
-      // Defer initialization until the selected screen has been painted.
-      window.setTimeout(()=>{
-        try{
-          if(game==="number")openNumberGame();
-          else if(game==="tetris")startTetris();
-          else if(game==="mines")minesStart();
-          else if(game==="flags")flagStart();
-          else if(game==="rebus")rebusStart();
-          else if(game==="world")worldStart();
-        }catch(error){
-          console.error("ALI-GG test initialization:",game,error);
-          showScreen(target);
-          testStatus.textContent="Ошибка запуска («"+game+"»):\\n"+(error?.stack||error);
-          testStatus.style.display="block";
-          open();
-        }
-      },0);
-    });
-  });
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.classList.contains("open"))close()});
-})();
+/* Legacy late-installed developer panel removed; early panel is active. */
 
 refreshBest();
 })();
