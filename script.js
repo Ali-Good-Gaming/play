@@ -747,10 +747,18 @@ mEl("world-quit").addEventListener("click",worldExit);
   brand.addEventListener("click",()=>{
     taps++;
     if(tapReset)clearTimeout(tapReset);
-    tapReset=setTimeout(()=>{taps=0},1300);
+    tapReset=setTimeout(()=>{taps=0},3500);
     if(taps>=5){taps=0;open()}
   });
   panel.querySelector(".dev-close").addEventListener("click",close);
+  // Keyboard fallback: Option/Alt + Shift + T opens the private test panel.
+  document.addEventListener("keydown",event=>{
+    if(event.altKey&&event.shiftKey&&event.code==="KeyT"){
+      event.preventDefault();
+      open();
+    }
+  });
+
   panel.addEventListener("click",e=>{if(e.target===panel)close()});
   const testStatus=document.createElement("div");
   testStatus.className="dev-test-status";
