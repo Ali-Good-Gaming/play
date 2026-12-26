@@ -2,7 +2,7 @@
 "use strict";
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const screens = $(".screen");
+const screens = $$(".screen");
 
 /* Developer test panel is installed before the rest of the app initializes. */
 (function installEarlyDevPanel(){
@@ -310,7 +310,8 @@ $$("[data-game]").forEach(button => button.addEventListener("click", () => {
   const launch = gameLaunchers[button.dataset.game];
   if (launch) launch();
 }));
-function closeModal() { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
+const modal = $("#notice-modal");
+function closeModal() { if (!modal) return; modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
 $("#modal-close").addEventListener("click", closeModal);
 modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
 document.addEventListener("keydown", event => {
