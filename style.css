@@ -392,3 +392,6 @@ body:has(#screen-home.active) .world .cursor-light{
 .finale-title{margin-top:10px}
 .finale-thanks{margin:5px 0 12px}
 @media(max-width:560px){.record-levels{grid-template-columns:1fr}.game-pause-button{top:72px;right:8px;padding:6px 9px}.finale-card{padding:16px 12px}.finale-total>strong{font-size:26px}}
+
+/* Keep the Tetris pause dialog above the persistent pause shortcut. */
+.tetris-overlay{z-index:90}

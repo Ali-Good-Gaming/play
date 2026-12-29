@@ -123,6 +123,7 @@ function applyDifficultySelection(){
   Object.keys(labels).forEach(id=>{const node=document.getElementById(id);if(node)node.textContent=labels[id]});
   const numberRange=document.getElementById("number-range-note");if(numberRange)numberRange.textContent="Найди загаданное число от 0 до "+cfg.numberMax+" за минимальное время.";
   const tetrisGoal=document.getElementById("tetris-goal-note");if(tetrisGoal)tetrisGoal.textContent=cfg.tetrisGoal+" очков";
+  const sideGoal=document.getElementById("tetris-side-goal");if(sideGoal)sideGoal.textContent=String(cfg.tetrisGoal);
 }
 // Lightweight RU/EN layer: add data-i18n keys as the interface is translated.
 const I18N = {
@@ -863,7 +864,7 @@ function worldExit(){
 }
 mEl("world-retry").addEventListener("click",worldStart);
 mEl("world-finale").addEventListener("click",()=>{renderAdventureSummary();showScreen("finale")});
-mEl("finale-replay").addEventListener("click",()=>{beginAdventure();startRound()});
+mEl("finale-replay").addEventListener("click",()=>{beginAdventure();openNumberGame()});
 mEl("finale-home").addEventListener("click",()=>showScreen("home"));
 mEl("world-home").addEventListener("click",worldExit);
 mEl("world-quit").addEventListener("click",worldExit);
@@ -947,7 +948,7 @@ if(nextLevelButton)nextLevelButton.addEventListener("click",()=>{
   const next=currentDifficultyKey==="easy"?"normal":currentDifficultyKey==="normal"?"hard":null;
   if(!next)return;
   currentDifficultyKey=next;try{localStorage.setItem("ali-gg-difficulty",next)}catch(_){}
-  applyDifficultySelection();beginAdventure();startRound();
+  applyDifficultySelection();beginAdventure();openNumberGame();
 });
 const resetRecordsButton=document.getElementById("records-reset");
 if(resetRecordsButton)resetRecordsButton.addEventListener("click",()=>{
