@@ -158,7 +158,7 @@ function showScreen(name) {
   screens.forEach(screen => screen.classList.toggle("active", screen === target));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-let secret = 0, attempts = 0, round = 0, startedAt = 0, timerId = null, finished = false;
+let secret = 0, attempts = 0, round = 0, startedAt = 0, timerFrameId = null, finished = false;
 let ALI_RUN={startedAt:0,endedAt:0,active:false,stats:{}};
 function beginAdventure(){ALI_RUN={startedAt:Date.now(),endedAt:0,active:true,stats:{}}}
 function recordAdventureStage(key,label,value){if(ALI_RUN.active){ALI_RUN.stats[key]={label,value};if(key==="world"){ALI_RUN.endedAt=Date.now();ALI_RUN.active=false}}}
@@ -248,8 +248,12 @@ function getBest() {
   catch (_) { return null; }
 }
 function refreshBest() { const best = getBest(); bestEl.textContent = best === null ? "—" : formatTime(best); }
-function stopTimer() { if (timerId !== null) { clearInterval(timerId); timerId = null; } }
-function updateTimer() { if (!finished && startedAt) timerEl.textContent = formatTime(Date.now() - startedAt); }
+function stopTimer() { if (timerFrameId !== null) { cancelAnimationFrame(timerFrameId); timerFrameId = null; } }
+function updateTimer() {
+  if (finished || !startedAt || !$("#screen-number-game").classList.contains("active")) { timerFrameId = null; return; }
+  timerEl.textContent = formatTime(Date.now() - startedAt);
+  timerFrameId = requestAnimationFrame(updateTimer);
+}
 function startRound() {
   stopTimer();
   round++;
@@ -278,8 +282,8 @@ function startRound() {
   
 
 refreshBest();
+  stopTimer();
   updateTimer();
-  timerId = window.setInterval(updateTimer, 100);
   window.setTimeout(() => { if (!finished && $("#screen-number-game").classList.contains("active")) input.focus(); }, 80);
 }
 function burstConfetti() {
@@ -898,7 +902,7 @@ function resumeGame(){
   document.getElementById("ali-game-pause").classList.remove("open");
   document.getElementById("ali-game-pause").setAttribute("aria-hidden","true");
   if(state.screen==="number-game"){
-    startedAt+=delta;input.disabled=false;timerId=window.setInterval(updateTimer,100);input.focus();
+    startedAt+=delta;input.disabled=false;updateTimer();input.focus();
   }else if(state.screen==="mines-game"){
     if(MINES.startedAt)MINES.startedAt+=delta;
     if(MINES.active&&MINES.startedAt)MINES.timer=setInterval(()=>{MINES.seconds=Math.floor((Date.now()-MINES.startedAt)/1000);minesHud()},250);
