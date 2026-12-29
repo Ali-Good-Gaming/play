@@ -371,7 +371,7 @@ $("#give-up").addEventListener("click", () => {
   finished = true;
   showScreen("home");
 });
-function openNumberGame() { showScreen("number-game"); startRound(); }
+function openNumberGame() { beginAdventure(); round = 0; stopTimer(); finished = true; showScreen("number-game"); startRound(); }
 $$("[data-screen]").forEach(button => button.addEventListener("click", event => {
   event.preventDefault();
   const name = button.dataset.screen;
