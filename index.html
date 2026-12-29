@@ -108,7 +108,7 @@
     <div class="world-overlay" id="world-result"><div class="world-result-card">
       <span id="world-result-symbol">✦</span><h3 id="world-result-title">Локация определена</h3>
       <p id="world-result-copy"></p><strong id="world-result-country">Нидерланды</strong>
-      <button class="parchment" id="world-finale" type="button">Завершить приключение</button><button class="parchment" id="world-retry" type="button">Попробовать ещё раз</button>
+      <button class="parchment" id="world-finale" type="button">Посмотреть результаты</button><button class="parchment" id="world-retry" type="button">Попробовать ещё раз</button>
       <button class="parchment" id="world-home" type="button">На главную</button>
     </div></div>
     <div class="game-actions"><button class="parchment exit-round" id="world-quit" type="button"><span class="menu-icon">←</span><span>Выйти из раунда</span></button></div>
@@ -116,31 +116,26 @@
   </div>
 </section>
 <section class="screen sub-screen" id="screen-settings"><div class="panel-heading"><p class="eyebrow">ТВОЁ ПУТЕШЕСТВИЕ</p><h2>Настройки</h2><p>Настрой игровой мир под себя.</p></div><div class="settings-list"><div class="level-settings"><h3>Сложность игры</h3><div class="level-list"><button type="button" class="level-card selected" data-level="easy" aria-pressed="true"><strong>I</strong><span><b>Путник</b><small>Число до 100 · 10 мин · 4 ребуса</small></span><i><span class="level-status">✓ ВЫБРАНО</span></i></button><button type="button" class="level-card" data-level="normal" aria-pressed="false"><strong>II</strong><span><b>Искатель</b><small>Число до 500 · 15 мин · 6 ребусов</small></span><i><span class="level-status">ВЫБРАТЬ</span></i></button><button type="button" class="level-card" data-level="hard" aria-pressed="false"><strong>III</strong><span><b>Хранитель</b><small>Число до 1000 · 20 мин · 8 ребусов</small></span><i><span class="level-status">ВЫБРАТЬ</span></i></button></div></div><label class="setting-row"><span><b>Анимация частиц</b><small>Мерцание магической пыли</small></span><input id="particles-setting" type="checkbox" checked></label><label class="setting-row"><span><b>Движение фона</b><small>Лёгкое движение тумана</small></span><input id="motion-setting" type="checkbox" checked></label></div><button class="parchment back" data-screen="home">← На главную</button></section>
-<section class="screen sub-screen" id="screen-achievements"><div class="panel-heading"><p class="eyebrow">ТВОИ СВЕРШЕНИЯ</p><h2>Достижения</h2><p>Каждый великий путь начинается с первого шага.</p></div><div class="empty-state"><span>♜</span><b>Летопись пока пуста</b><small>Пройди испытания, чтобы здесь появились твои достижения.</small></div><button class="parchment back" data-screen="home">← На главную</button></section>
+<section class="screen sub-screen" id="screen-achievements"><div class="panel-heading"><p class="eyebrow">ТВОИ СВЕРШЕНИЯ</p><h2>Достижения</h2><p>Каждый великий путь начинается с первого шага.</p></div><div id="achievements-content" class="achievements-content"></div><button class="parchment" id="records-reset" type="button">Сбросить рекорды</button><button class="parchment back" data-screen="home">← На главную</button></section>
 <section class="screen sub-screen" id="screen-about"><div class="panel-heading"><p class="eyebrow" data-i18n="aboutEyebrow">ЛЕГЕНДА НАЧИНАЕТСЯ</p><h2 data-i18n="about">Об авторе</h2></div><div class="about-copy"><p><strong>ALI-GG</strong> <span data-i18n="aboutIntro">— авторский игровой проект, созданный Али.</span></p><p data-i18n="aboutDescription">Здесь собраны мини-игры на логику, реакцию, внимательность и кругозор. Проект развивается и будет пополняться новыми испытаниями.</p><h3 class="social-heading" data-i18n="socialTitle">Мои соцсети</h3><div class="social-links"><a class="social-link youtube" href="https://youtube.com/@ali-gg?si=ua0XEhBtC0Pw5x7D" target="_blank" rel="noopener noreferrer"><span class="social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M23 7.1a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.5A3 3 0 0 0 1 7.1 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.9A3 3 0 0 0 3.1 19c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.9 31 31 0 0 0-.5-4.9ZM9.7 15.5v-7l6 3.5-6 3.5Z"/></svg></span><span><b>YouTube</b><small>@ali-gg</small></span><span class="social-arrow">↗</span></a><a class="social-link telegram" href="https://t.me/aligoodgaming" target="_blank" rel="noopener noreferrer"><span class="social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21.8 3.4-3.3 17c-.2 1.2-.9 1.5-1.9.9l-5.3-3.9-2.6 2.5c-.3.3-.5.5-1 .5l.4-5.4 9.8-8.9c.4-.4-.1-.6-.6-.2L5.4 13.6.2 12c-1.1-.3-1.1-1 .2-1.5L20.7 2.7c.9-.3 1.5.2 1.1.7Z"/></svg></span><span><b>Telegram</b><small>@aligoodgaming</small></span><span class="social-arrow">↗</span></a><a class="social-link tiktok" href="https://www.tiktok.com/@ali_goodgaming?_r=1&_t=ZS-92vefrVyLnp" target="_blank" rel="noopener noreferrer"><span class="social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.6 7.2a6.8 6.8 0 0 1-4.1-1.4v9.1a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V2h3.2c.2 2 1.7 3.6 4.1 3.9v1.3Z"/></svg></span><span><b>TikTok</b><small>@ali_goodgaming</small></span><span class="social-arrow">↗</span></a></div></div><button class="parchment back" data-screen="home"><span data-i18n="backHome">← На главную</span></button></section>
 <section class="screen finale-screen" id="screen-finale">
   <div class="finale-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="finale-card">
     <div class="finale-crown" aria-hidden="true">♛</div>
     <p class="eyebrow">ALI-GG · ПОСЛЕДНЯЯ ГЛАВА</p>
-    <h2>ЛЕГЕНДА СОЗДАНА</h2>
-    <h3>Ты прошёл весь путь!</h3>
-    <p class="finale-subtitle">Шесть испытаний. Шесть шагов к победе.</p>
+    <h2 id="finale-main-title">Хорошее начало!</h2>
+    <h3 id="finale-main-subtitle">Путник пройден</h3>
+    <p class="finale-subtitle">Шесть испытаний. Твой результат.</p>
     <div class="finale-total"><span>ТВОЁ ОБЩЕЕ ВРЕМЯ</span><strong id="finale-total-time">—</strong><small>Завершено испытаний: <b id="finale-completed">0 / 6</b></small></div>
     <div class="finale-stats" id="finale-stats" aria-label="Результаты по испытаниям"></div>
     <p class="finale-stats-note" id="finale-stats-note"></p>
     <div class="finale-journey" aria-label="Все шесть испытаний завершены"><span>?</span><span>▦</span><span>✹</span><span>⚑</span><span>✧</span><span>⌖</span></div>
-    <div class="finale-copy">
-      <p>Ты доказал, что умеешь мыслить, замечать детали, сохранять хладнокровие и находить выход даже из самых непростых задач.</p>
-      <p>Но главное — ты не сдался и дошёл до самого конца.</p>
-      <p><strong>Это достижение, которым действительно можно гордиться.</strong></p>
-      <p>Запомни: настоящая победа — не только результат, но и путь, который ты преодолел.</p>
-      <p><strong>И это только начало.</strong> Сейчас доступно первое приключение. Впереди — новые уровни сложности, более хитрые испытания и новые рекорды. Самые сложные испытания ещё впереди!</p>
-    </div>
-    <div class="finale-title">ТЫ — ПОБЕДИТЕЛЬ ALI-GG!</div>
-    <p class="finale-thanks">Спасибо, что стал частью этого приключения.</p>
+    <div class="finale-copy"><p id="finale-main-copy">Все шесть испытаний позади. Хочешь попробовать сложнее?</p></div>
+    <div class="finale-title">ТВОЙ РЕЗУЛЬТАТ ALI-GG</div>
+    <p class="finale-thanks" id="finale-thanks">Следующий уровень уже ждёт.</p>
     <div class="finale-actions">
-      <button class="parchment primary" id="finale-replay" type="button">↻ Пройти ещё раз</button>
+      <button class="parchment primary" id="finale-next-level" type="button">Перейти к Искателю →</button>
+      <button class="parchment" id="finale-replay" type="button">↻ Повторить уровень</button>
       <button class="parchment" id="finale-home" type="button">⌂ На главную</button>
     </div>
   </div>
