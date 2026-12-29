@@ -373,7 +373,13 @@ body:has(#screen-home.active) .world .cursor-light{
 .record-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .record-level{min-width:0;padding:10px 8px;display:grid;gap:5px;border:1px solid #8e9b8555;background:#07171d99;text-align:center}
 .record-level b{color:#c7b58f;font-size:10px}.record-level strong{color:#ffe0a2;font-size:13px;overflow-wrap:anywhere}.record-level small{color:#8da79b;font-size:9px}
-.game-pause-button{position:fixed;z-index:70;top:82px;right:16px;min-height:36px;padding:7px 12px;border:1px solid #d5ad6e;border-radius:6px;background:#102d32ee;color:#f6dfb4;font:700 11px Manrope;box-shadow:0 4px 18px #0008;cursor:pointer}
+.game-pause-button{position:relative;z-index:5;flex:0 0 34px;width:34px;height:34px;min-height:34px;margin-left:auto;padding:7px;display:grid;place-items:center;border:1px solid #cba66f;border-radius:9px;background:linear-gradient(145deg,#173b3d,#081e23);color:#f4d18e;box-shadow:0 2px 12px #0007,inset 0 0 8px #d8b87918;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+.game-pause-button svg{display:block;width:17px;height:17px;fill:currentColor;filter:drop-shadow(0 0 4px #f4d18e55)}
+.game-pause-button:hover{background:linear-gradient(145deg,#245052,#102b30);border-color:#f0d39a;box-shadow:0 0 14px #d9b47755,inset 0 0 9px #d8b87925;transform:translateY(-1px)}
+.game-pause-button:focus-visible{outline:2px solid #f4d18e;outline-offset:3px}
+.number-topline{min-height:34px}
+.number-topline .game-pause-button{align-self:center}
+@media(max-width:560px){.game-pause-button{width:32px;height:32px;min-height:32px;flex-basis:32px}}
 .ali-game-pause{position:fixed;inset:0;z-index:12000;display:none;place-items:center;padding:18px;background:#020b10dd;backdrop-filter:blur(9px)}
 .ali-game-pause.open{display:grid}
 .ali-game-pause-card{width:min(360px,100%);padding:26px 22px;display:grid;gap:12px;text-align:center;border:1px solid #c6a16b;background:linear-gradient(145deg,#123b40,#06191f);box-shadow:0 18px 70px #000b}

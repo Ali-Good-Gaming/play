@@ -928,10 +928,10 @@ function installPauseControls(){
   const screens=["number-game","tetris-game","mines-game","flags-game","rebus-game","world-game"];
   screens.forEach(name=>{
     const screen=document.getElementById("screen-"+name);if(!screen)return;
-    const button=document.createElement("button");button.type="button";button.className="game-pause-button";
-    button.textContent="Ⅱ Пауза";button.setAttribute("aria-label","Пауза");
+    const button=document.createElement("button");button.type="button";button.className="game-pause-button";button.setAttribute("aria-label","Приостановить игру");button.title="Пауза";
+    button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16" rx="1.5"></rect><rect x="14" y="4" width="4" height="16" rx="1.5"></rect></svg>';
     button.addEventListener("click",()=>name==="tetris-game"?tPause():pauseGame(name));
-    screen.appendChild(button);
+    const topLine=screen.querySelector(".number-topline");if(topLine)topLine.appendChild(button);else screen.appendChild(button);
   });
   const overlay=document.createElement("div");overlay.id="ali-game-pause";overlay.className="ali-game-pause";overlay.setAttribute("aria-hidden","true");
   overlay.innerHTML='<div class="ali-game-pause-card" role="dialog" aria-modal="true" aria-labelledby="ali-pause-title"><span>Ⅱ</span><h2 id="ali-pause-title">Пауза</h2><p>Можно немного передохнуть. Игра подождёт.</p><button class="parchment" id="ali-pause-resume" type="button">Продолжить</button><button class="parchment" id="ali-pause-exit" type="button">Выйти в меню</button></div>';
